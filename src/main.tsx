@@ -1,7 +1,7 @@
 import { Dropdown, readGroups } from "./Dropdown";
 import { CardList, SortCard } from "./CardOrder";
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { MouseEvent, RefObject } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,13 +23,18 @@ import {
   defaultFooter, animations, type Scene,
   guestMenu,
   guestUrl,
-  storage,
+  openBar, backupText,
   type BarState,
   type Snapshot,
 } from "./store";
 import { Glass, Illustration } from "./Art";
+import { Backup, downloadData } from "./Backup";
 import "./style.css";
 
+try {
+  if (sessionStorage.getItem("bar-motion-paused") === "true") document.documentElement.setAttribute("data-paused", "");
+} catch { /* Session storage may be disabled. */ }
+const paused = () => document.documentElement.hasAttribute("data-paused");
 const libraryRecipe = (id: string) => recipes.find(r => r.id === id);
 const tabs = ["Bar", "Recipes", "Menu"] as const;
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
@@ -53,7 +58,7 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
     update();
     return () => window.removeEventListener("scroll", update);
   }, [route]);
-  const [intro, setIntro] = useState(() => guest && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [intro, setIntro] = useState(() => guest && !paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     if (!intro) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,15 +69,22 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
   }, [intro]);
   return (
     <header className={intro ? "site-header guest-header" : "site-header"} data-compact={compact}>
+      <a className="skip-content" href="#main-content" onClick={event => {
+        event.preventDefault();
+        setIntro(false);
+        const main = document.querySelector("main");
+        main?.focus();
+        main?.scrollIntoView();
+      }}>Skip to content</a>
       <div className="header-inner">
-        <a className="brand" href={guest ? location.hash : appPath + "#bar"} aria-label="The Home · Bar"
+        <a className="brand" tabIndex={intro ? -1 : undefined} href={guest ? location.hash : appPath + "#bar"}
           onClick={event => {
             if (guest || route === "bar") {
               event.preventDefault();
               window.scrollTo(0, 0);
             }
           }}>
-          <Wordmark />
+          <Wordmark /><span className="visually-hidden">The Home Bar</span>
         </a>
         {!guest && (
           <nav aria-label="Primary">
@@ -109,7 +121,7 @@ const introKey = "the-home-bar.intro.v1";
 let introSeen = false;
 function BarIntro() {
   const [visible, setVisible] = useState(() => {
-    if (introSeen || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (introSeen || paused() || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     try { return !sessionStorage.getItem(introKey); } catch { return true; }
   });
   const [compact, setCompact] = useState(false);
@@ -138,6 +150,16 @@ function ThanksgivingToast() {
     aria-label="A host and a turkey clink glasses. Gobble, gobble. Cheers!" />;
 }
 
+function MotionControl() {
+  const [paused, setPaused] = useState(() => document.documentElement.hasAttribute("data-paused"));
+  return <button className="motion-control" onClick={() => {
+    document.documentElement.toggleAttribute("data-paused", !paused);
+    setPaused(!paused);
+    try { sessionStorage.setItem("bar-motion-paused", String(!paused)); } catch { /* This page only. */ }
+    window.dispatchEvent(new Event("bar-motion-change"));
+  }}>{paused ? "Resume motion" : "Pause motion"}</button>;
+}
+
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
   const footer = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -157,14 +179,15 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
   return <footer ref={footer}><div className="foot-inner">
     <div className="footer-signoff">
       {message.trim() && message !== defaultFooter && <span>{message}</span>}
-      <a className="brand footer-wordmark" data-compact="true" href="./#bar" aria-label="The Home · Bar"><Wordmark /></a>
+      <a className="brand footer-wordmark" data-compact="true" href="./#bar"><Wordmark /><span className="visually-hidden">The Home Bar</span></a>
       <p className="footer-purpose">Track your bottles, mix cocktails, and share a menu.</p>
     </div>
     {!guest && <div className="footer-links" role="navigation" aria-label="Site information">
-      {["About", "Help", "Privacy"].map(label => (
+      {["About", "Help", "Privacy", "Terms"].map(label => (
         <a key={label} href={`./${slug(label)}.html`} aria-current={page === slug(label) ? "page" : undefined}>{label}</a>
       ))}
     </div>}
+    <MotionControl />
     <small className="footer-copyright">© 2026 The Home.Bar</small>
   </div></footer>;
 }
@@ -276,7 +299,7 @@ function AddPicker({ label, caption, placeholder, choose, create, groupStatuses,
   const heading = useRef<HTMLHeadingElement>(null);
   const groups = readGroups(children);
   return <>
-    <button className="filter-add" aria-label={label} aria-haspopup="dialog" onClick={() => {
+    <button className="filter-add" aria-label={caption === "Drink" ? "Add drink to menu" : label} aria-haspopup="dialog" onClick={() => {
       dialog.current?.showModal();
       heading.current?.focus();
     }}><span aria-hidden="true">+</span>{caption}</button>
@@ -305,9 +328,11 @@ function AddPicker({ label, caption, placeholder, choose, create, groupStatuses,
 }
 
 function Bar({
+  showExample,
   state,
   update,
 }: {
+  showExample: boolean;
   state: BarState;
   update: (state: BarState) => void;
 }) {
@@ -378,6 +403,7 @@ function Bar({
       <div className="pagehead">
         <h1>Bar</h1>
       </div>
+      {showExample && <p className="storage-note">You’re starting with a sample bar. Select a bottle to edit it or its status to remove it.</p>}
       <section className="inventory">
         <div className="filter-bar stock-filter-bar">
         <div className="filters">
@@ -419,7 +445,7 @@ function Bar({
         </div>
         <button
           className="filter-add"
-          aria-label="Add to bar"
+          aria-label="Add bottle to bar"
           title="Add to bar"
           onClick={() =>
             setEdit({
@@ -458,8 +484,8 @@ function Bar({
                     prompt={query.trim() ? "No shopping list matches. Try adding" : "Add to your shopping list"}
                     names={shoppingSuggestions.length ? shoppingSuggestions : ["Lime", "Soda water", "Simple syrup"]} />}
                   {rows.map(i => <div className="stockrow" key={i.id}>
-                    <button className="stock-name" aria-label={"Edit " + i.name + ", " + i.status} onClick={() => setEdit(i)}>
-                      {i.name}<small>{i.kind !== i.name ? i.kind : ""}{i.openedOn && " · Opened " + i.openedOn}</small>
+                    <button className="stock-name" onClick={() => setEdit(i)}>
+                      <span className="visually-hidden">Edit </span>{i.name} <small>{i.kind !== i.name ? i.kind : ""}{i.openedOn && " · Opened " + i.openedOn}</small>
                     </button>
                     <Dropdown stock label={`${i.name}: ${i.status}. Bottle options`} value={i.status}
                       onChange={status => changeStatus(i, status as Item["status"])}
@@ -482,7 +508,6 @@ function Bar({
           setNotice(previous.item.name + " · " + previous.item.status);
           setPrevious(null);
         }}>Undo</button>}</p>
-        <p className="storage-note">Saved in this browser. Changes don’t sync between devices.</p>
       </section>
       {edit && (
         <Editor
@@ -939,8 +964,10 @@ function Menu({
   }
   const menuLibrary = [...recipes, ...state.customRecipes];
   const byId = (id: string) => menuLibrary.find(recipe => recipe.id === id)!;
-  const draftUrl = guestUrl(publishSnapshot(state));
-  const published = !!state.published && guestUrl(state.published) === draftUrl;
+  const snapshot = publishSnapshot(state);
+  const draftUrl = guestUrl(snapshot);
+  const tooLarge = state.draft.length > 200 || draftUrl.length > 64000 || snapshot.ids.length !== state.draft.length;
+  const published = !tooLarge && !!state.published && guestUrl(state.published) === draftUrl;
   useEffect(() => setNotice(""), [draftUrl]);
   const bottle = (id: string) => state.items.find((i) => "pour:" + i.id === id);
   const { visible, filters, resetFilter } = useMenuFilter(
@@ -1067,12 +1094,12 @@ function Menu({
           <button
             className="menu-toggle"
             data-complete={published}
-            disabled={unavailable || !state.draft.length}
+            disabled={tooLarge || unavailable || !state.draft.length}
             onClick={() => {
               if (unavailable || !state.draft.length) return;
               update({
                 ...state,
-                published: publishSnapshot(state),
+                published: snapshot,
               });
               setNotice("Guest menu published.");
             }}
@@ -1085,6 +1112,8 @@ function Menu({
                 href={label === "Open" ? draftUrl : draftUrl.replace("#guest/", "#qr/")}>{label}</a>
             : <button key={label} className="share-link" disabled>{label}</button>)}
         </div>
+        <p className="storage-note">{tooLarge ? "Shorten this menu to share it." :
+          "Anyone with the link can view and forward this menu. Earlier links stay active."}</p>
         {unavailable && (
           <p className="feedback">
             Confirm missing ingredients in Bar or remove unavailable drinks to
@@ -1097,8 +1126,24 @@ function Menu({
   );
 }
 function Manager({ route }: { route: string }) {
-  const [state, setState] = useState(storage.load);
-  const [error, setError] = useState(false);
+  const [bar] = useState(openBar);
+  const [state, setState] = useState(bar.state);
+  const [error, setError] = useState(bar.problem);
+  useEffect(() => {
+    function changed(event: StorageEvent) {
+      if (bar.changed(event)) setError("Your bar changed in another tab. Download any edits here, then reload to see the saved bar.");
+    }
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
+  }, [bar]);
+  function restore(next: BarState) {
+    try {
+      bar.save(next, true);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   const [removal, setRemoval] = useState<{
     route: string;
     message: string;
@@ -1112,10 +1157,10 @@ function Manager({ route }: { route: string }) {
   function update(next: BarState) {
     setState(next);
     try {
-      storage.save(next);
-      setError(false);
+      bar.save(next);
+      setError("");
     } catch {
-      setError(true);
+      setError(current => current || "Changes could not be saved. Download a backup before leaving or reloading.");
     }
   }
   function shop(recipeId: string, kinds: string[], remove: boolean) {
@@ -1170,12 +1215,14 @@ function Manager({ route }: { route: string }) {
   return (
     <>
       <Header route={route} />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {error && (
-          <p role="alert">
-            Browser storage is unavailable. Changes will last for this session
-            only.
-          </p>
+          <div className="save-warning" role="alert">
+            {error}{" "}
+            <button className="collection-action" onClick={() => downloadData(backupText(state))}>Download this tab</button>
+            {bar.original !== null && <button className="collection-action"
+              onClick={() => downloadData(bar.original!, "original-bar")}>Download original data</button>}
+          </div>
         )}
         {route === "recipes" ? (
           <Recipes setOrder={recipeOrder => update({ ...state, recipeOrder })}
@@ -1199,7 +1246,7 @@ function Manager({ route }: { route: string }) {
                 restore: current => ({ ...current, draft, title, footer, scene }) });
             }} />
         ) : (
-          <><BarIntro /><Bar state={state} update={update} /></>
+          <><BarIntro /><Bar showExample={bar.example && state === bar.state} state={state} update={update} /><Backup state={state} problem={error} restore={restore} /></>
         )}
         {removal?.route === route && <div className="stock-notice" data-undo="true">
           <span role="status">{removal.message}</span>
@@ -1245,16 +1292,18 @@ function useLoopingScroll(enabled: boolean) {
     const updateMotion = () => {
       cancelAnimationFrame(frame);
       previousTime = 0;
-      if (inView && !motion.matches) frame = requestAnimationFrame(advance);
+      if (inView && !motion.matches && !paused()) frame = requestAnimationFrame(advance);
     };
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       updateMotion();
     });
     observer.observe(scroller);
+    window.addEventListener("bar-motion-change", updateMotion);
     motion.addEventListener("change", updateMotion);
     return () => {
       observer.disconnect();
+      window.removeEventListener("bar-motion-change", updateMotion);
       motion.removeEventListener("change", updateMotion);
       cancelAnimationFrame(frame);
     };
@@ -1297,6 +1346,29 @@ function AboutGallery() {
 function App() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible") ||
+          target.closest("header, dialog, [popover], .filter-add") || target.matches("main, h1")) return;
+      const rect = target.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      if (hit?.closest(".site-header, .filter-add")) target.scrollIntoView({ block: "center", inline: "nearest" });
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
+  const previousHash = useRef(hash);
+  useEffect(() => {
+    const heading = document.querySelector("main h1");
+    const page = hash.startsWith("#guest") ? "Guest menu" : hash.startsWith("#qr/") ? "Menu QR code" : heading?.textContent;
+    document.title = page + " · The Home Bar";
+    if (previousHash.current !== hash && heading instanceof HTMLElement) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    previousHash.current = hash;
+  }, [hash]);
+  useEffect(() => {
     const changed = () => {
       setHash(location.hash);
       window.scrollTo(0, 0);
@@ -1304,6 +1376,9 @@ function App() {
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
   }, []);
+  if ((hash.startsWith("#guest/") || hash.startsWith("#qr/")) && hash.length > 64000) {
+    return <main id="main-content" tabIndex={-1}><h1>Menu too large</h1><p>Ask the host for a shorter menu link.</p></main>;
+  }
   if (hash.startsWith("#qr/")) {
     const guestHash = hash.replace("#qr/", "#guest/");
     const url = new URL(guestHash, location.href).href;
@@ -1315,10 +1390,13 @@ function App() {
   }
   if (hash === "#guest" || hash.startsWith("#guest/")) {
     const snapshot = guestMenu(hash);
+    if (!snapshot.ids.length || snapshot.ids.length > 200) {
+      return <main id="main-content" tabIndex={-1}><h1>Menu unavailable</h1><p>Ask the host for a fresh guest link.</p></main>;
+    }
     return (
       <>
         <Header key={hash} route="" guest scene={snapshot.scene} />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <GuestList {...snapshot} />
         </main>
         <Footer message={snapshot.footer} guest />
@@ -1331,9 +1409,24 @@ function App() {
     />
   );
 }
+class Recovery extends Component<{ children: React.ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="info-copy" role="main">
+      <h1>Something went wrong</h1>
+      <p role="alert">Reload to try again. Unsaved changes may be lost. Keep your browser data so your saved bar stays available.</p>
+      <button className="collection-action" onClick={() => location.reload()}>Reload</button>{" "}
+      <a href="./help.html">Help</a>
+    </main>;
+  }
+}
 const root = document.getElementById("root");
 if (root) {
-  createRoot(root).render(<App />);
+  createRoot(root).render(<Recovery><App /></Recovery>);
 } else {
   const header = document.getElementById("info-header");
   const footer = document.getElementById("info-footer");

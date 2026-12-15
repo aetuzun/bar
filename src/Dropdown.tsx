@@ -131,7 +131,7 @@ export function Dropdown({ label, value = "", placeholder, onChange, children, a
 
   return <>
     <button ref={trigger} type="button" className={add ? "filter-add dropdown-add" : stock ? "stock-dropdown status" : "dropdown-trigger"}
-      aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls={id}
+      aria-label={stock || add ? label : label + ", " + (selected?.label ?? placeholder ?? "")} aria-expanded={open} aria-haspopup="menu" aria-controls={id}
       onClick={event => {
         if (!open) show(event.detail === 0 ? "first" : undefined);
         else if (!stock && event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === "mouse" &&

@@ -2,13 +2,13 @@ name: Deploy The Home Bar
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -20,12 +20,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node check-storage.mjs
       - run: npm run build
-      - uses: actions/configure-pages@v5
+      - run: npm audit --audit-level=high
+      - name: Link the error page to the GitHub Pages subdirectory
+        run: sed -i 's|href="/"|href="/bar/"|' dist/404.html
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:

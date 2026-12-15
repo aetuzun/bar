@@ -612,7 +612,7 @@ const extraKinds: Record<string, Group> = {
 export const ingredientKinds = [...new Set([...seed.map(i => i.kind), ...Object.keys(extraKinds),
   ...recipes.flatMap(r => r.ingredients.map(([kind]) => kind))])].sort();
 export const kindGroup = (kind: string): Group =>
-  seed.find(i => i.kind === kind)?.group ?? extraKinds[kind] ?? "Mixers";
+  seed.find(i => i.kind === kind)?.group ?? (Object.hasOwn(extraKinds, kind) ? extraKinds[kind] : "Mixers");
 export const onShoppingList = (item: Item) => item.status === "Planned";
 
 export function releaseShopping(items: Item[], recipeId: string): Item[] {
