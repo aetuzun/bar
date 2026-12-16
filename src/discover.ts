@@ -26,7 +26,7 @@ const noResults = document.querySelector<HTMLElement>(".catalog-empty");
 if (search && searchForm) {
   searchForm.hidden = false;
   searchForm.addEventListener("submit", event => event.preventDefault());
-  search.addEventListener("input", () => {
+  const filter = () => {
     const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let matches = 0;
     for (const card of cards) {
@@ -35,7 +35,13 @@ if (search && searchForm) {
       if (!card.hidden) matches++;
     }
     if (noResults) noResults.hidden = matches !== 0;
-  });
+  };
+  search.addEventListener("input", filter);
+  const query = new URLSearchParams(location.search).get("q");
+  if (query) {
+    search.value = query.slice(0, 80);
+    filter();
+  }
 }
 
 const sheet = document.querySelector<HTMLDialogElement>(".catalog-sheet");
@@ -77,4 +83,16 @@ if (sheet && sheetBody && permalink && grid) {
   sheet.querySelector(".catalog-close")?.addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", event => { if (event.target === sheet) sheet.close(); });
   sheet.addEventListener("close", () => activeRecipe?.focus());
+}
+
+const painting = document.querySelector<HTMLElement>(".entry-poster");
+const motion = document.querySelector<HTMLButtonElement>(".poster-motion");
+if (painting && motion) {
+  motion.hidden = false;
+  motion.addEventListener("click", () => {
+    const paused = painting.toggleAttribute("data-motion-paused");
+    motion.textContent = paused ? "▶" : "Ⅱ";
+    motion.title = paused ? "Play artwork" : "Pause artwork";
+    motion.setAttribute("aria-label", motion.title);
+  });
 }

@@ -194,8 +194,8 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
       <p className="footer-purpose">Track your bottles, mix cocktails, and share a menu.</p>
     </div>
     {!guest && <div className="footer-links" role="navigation" aria-label="Site information">
-      {["Recipes", "About", "Help", "Privacy", "Terms"].map(label => (
-        <a key={label} href={label === "Recipes" ? "./recipes/" : `./${slug(label)}.html`} aria-current={page === slug(label) ? "page" : undefined}>{label}</a>
+      {["Recipes", "About", "FAQ", "Privacy", "Terms"].map(label => (
+        <a key={label} href={label === "Recipes" ? "./recipes/" : label === "FAQ" ? "./help.html" : `./${slug(label)}.html`} aria-current={page === (label === "FAQ" ? "help" : slug(label)) ? "page" : undefined}>{label}</a>
       ))}
       <MotionControl />
     </div>}

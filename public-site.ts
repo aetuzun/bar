@@ -43,16 +43,35 @@ const publicRecipes: Entry[] = [
 const coverArt = (entry: Entry) => "/images/cocktails/" + recipeArtId(entry.recipe) + ".svg";
 type Page = { title: string; description: string; path: string; image?: string; schema?: object };
 const home: Page = {
-  title: "The Home Bar | Cocktail recipes and a bar you can build",
-  description: "Find cocktails you can make with the bottles you have. Browse classic recipes, build your home bar, and share a menu with guests.",
+  title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
+  description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 60 cocktail recipes, and share a guest menu by link or QR code.",
   path: "/",
-  image: "/images/spritz-poster.jpg",
+  image: "/images/living-spritz.jpg",
+  schema: {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "WebSite", name: "The Home Bar", url: origin + "/"},
+      {"@type": "WebApplication", name: "The Home Bar", url: origin + "/app",
+        applicationCategory: "LifestyleApplication", operatingSystem: "Any",
+        description: "Find cocktails from the bottles you have, track your bar, and share a guest menu.",
+        featureList: ["Home bar inventory", "Cocktail finder", "Shareable guest menus"],
+        offers: {"@type": "Offer", price: 0, priceCurrency: "USD"}},
+    ],
+  },
 };
 const recipeIndex: Page = {
-  title: "Classic Cocktail Recipes | The Home Bar",
-  description: "Cocktails for your home bar, with measurements, mixing instructions, and practical tips.",
+  title: "60 Cocktail Recipes | Find Cocktails by Ingredient | The Home Bar",
+  description: "Search cocktail recipes by name or ingredient. Get measurements in ounces and millilitres, mixing instructions, and tips for your home bar.",
   path: "/recipes/",
   image: "/images/cocktails/negroni.svg",
+  schema: {
+    "@context": "https://schema.org", "@type": "ItemList",
+    name: "The Home Bar cocktail recipes",
+    itemListElement: publicRecipes.map((entry, i) => ({
+      "@type": "ListItem", position: i + 1, name: entry.recipe.name,
+      url: origin + "/recipes/" + entry.slug + "/",
+    })),
+  },
 };
 
 function escape(value: string) {
@@ -68,7 +87,7 @@ function meta(page: Page, root: string) {
   <meta name="description" content="${escape(page.description)}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:site_name" content="The Home Bar">
-  <meta property="og:type" content="${page.schema ? "article" : "website"}">
+  <meta property="og:type" content="${page.path.startsWith("/recipes/") && page.path !== "/recipes/" ? "article" : "website"}">
   <meta property="og:title" content="${escape(page.title)}">
   <meta property="og:description" content="${escape(page.description)}">
   <meta property="og:url" content="${canonical}">
@@ -91,7 +110,7 @@ function shell(content: string, root: string, recipePage: boolean) {
   <footer>
     <a class="brand" href="${root}" aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</a>
     <nav aria-label="Site information">
-      <a href="${root}about.html">About</a><a href="${root}help.html">Help</a>
+      <a href="${root}about.html">About</a><a href="${root}help.html">FAQ</a>
       <a href="${root}privacy.html">Privacy</a><a href="${root}terms.html">Terms</a>
     </nav>
   </footer>`;
@@ -118,18 +137,51 @@ function cards(entries: Entry[], root: string) {
 function landing() {
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
-      <div class="entry-art"><img src="./images/spritz-poster.jpg" alt="A painted grapefruit spritz amid sweeping green and coral brushstrokes" fetchpriority="high"></div>
-      <div class="entry-copy">
-        <div class="entry-heading">
-          <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
+      <section class="entry-poster" aria-label="The Home Bar">
+        <div class="entry-art">
+          <div class="painting" style="--paint: url('./images/living-spritz.jpg')">
+            <img src="./images/living-spritz.jpg" alt="A painted grapefruit spritz amid coral and green brushstrokes" fetchpriority="high" width="1536" height="1024">
+            <div class="painting-motion" aria-hidden="true">
+              <i class="paint-leaf"></i><i class="paint-peel"></i><i class="paint-ice"></i><i class="paint-glass"></i>
+              <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
+            </div>
+          </div>
         </div>
-        <p>Make a drink with what you have.</p>
-        <a class="entry-open" href="./app.html#bar">Open your bar</a>
+        <div class="entry-copy">
+          <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
+          <p>Make a drink with what you have.</p>
+          <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+          <nav class="entry-pills" aria-label="Explore The Home Bar">
+            <a href="./recipes/">Cocktail recipes</a><a href="#how-it-works">How it works</a>
+          </nav>
+        </div>
+        <footer class="entry-links">
+          <small>© 2026 The Home Bar</small>
+          <nav aria-label="Site information"><a href="./about.html">About</a><a href="./help.html">FAQ</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><button class="poster-motion" type="button" aria-label="Pause artwork" title="Pause artwork" hidden>Ⅱ</button></nav>
+        </footer>
+      </section>
+      <div class="entry-resources">
+        <section class="entry-section" id="how-it-works">
+          <h2>What cocktails can I make with what I have?</h2>
+          <p>Add the bottles and mixers you have at home. The Home Bar shows which cocktails you can make now and which are one ingredient away.</p>
+          <div class="entry-features">
+            <div><h3><a href="./app.html#bar">Track your bar</a></h3><p>Keep a list of your bottles and see what needs restocking.</p></div>
+            <div><h3><a href="./app.html#recipes">Find a cocktail</a></h3><p>Match recipes to your ingredients and save the drinks you want to make again.</p></div>
+            <div><h3><a href="./app.html#menu">Create a guest menu</a></h3><p>Pick the drinks you’ll serve, then give friends a link or QR code.</p></div>
+          </div>
+        </section>
+        <section class="entry-section">
+          <h2>Find a cocktail recipe</h2>
+          <p>Search 60 cocktails by name or ingredient. Each recipe has measurements and step-by-step mixing instructions.</p>
+          <form class="entry-search" action="./recipes/" method="get" role="search">
+            <label class="search-label" for="entry-search">Cocktail name or ingredient</label>
+            <input type="search" id="entry-search" name="q" placeholder="Try gin, lime, or Negroni" maxlength="80">
+            <button type="submit">Search recipes</button>
+          </form>
+          <nav class="recipe-pills" aria-label="Popular cocktail recipes">${firstRecipes.map(entry =>
+            `<a href="./recipes/${entry.slug}/">${escape(entry.recipe.name)}</a>`).join("")}</nav>
+        </section>
       </div>
-      <footer class="entry-links">
-        <a href="./recipes/">Cocktail recipes</a>
-        <nav aria-label="Site information"><a href="./about.html">About</a><a href="./help.html">Help</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a></nav>
-      </footer>
     </main>`;
 }
 
