@@ -6,7 +6,7 @@
 .public-site :is(h1, h2, p, ul, ol, dl, dd, figure) { margin: 0; }
 .public-site a { color: inherit; text-underline-offset: .22em; }
 .public-site a:focus-visible { outline: 2px solid #4f54a1; outline-offset: 3px; }
-.public-site :is(header, main, footer) { width: var(--width); margin-inline: auto; }
+.public-site :is(header, main) { width: var(--width); margin-inline: auto; }
 .public-site header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 78px; border-bottom: 1px solid var(--ink); }
 .public-site .brand { font: 700 clamp(1.42rem, 2.5vw, 2rem)/1.1 Arial, sans-serif; letter-spacing: -.065em; text-decoration: none; white-space: nowrap; }
 .public-site .brand-dot { display: inline-block; background: currentColor; width: .135em; height: .135em; margin: 0 .1em; vertical-align: .29em; }
@@ -50,8 +50,6 @@
 .public-site .method li + li { margin-top: 8px; }
 .public-site .recipe-body p { margin-top: 10px; line-height: 1.5; }
 .public-site .related { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 0 0; list-style: none; }
-.public-site footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; min-height: 64px; border-top: 1px solid var(--ink); }
-.public-site footer nav { gap: 12px; font-size: .9rem; }
 .public-site .skip-link { position: absolute; top: 4px; left: 4px; padding: 8px; background: var(--paper); transform: translateY(-120%); z-index: 2; }
 .public-site .skip-link:focus { transform: none; }
 @media (max-width: 650px) {
@@ -107,7 +105,7 @@
   letter-spacing: -.073em;
   white-space: nowrap;
 }
-.public-site .entry-copy .brand-dot { margin-inline: .14em .11em; }
+.public-site .entry-copy .brand-dot { margin-inline: .14em .11em; transform: none; }
 .public-site .entry-copy > p { margin-top: 8px; font-size: clamp(.94rem, 2vw, 1.06rem); }
 .public-site .entry-open {
   display: inline-flex;
@@ -190,8 +188,14 @@
 }
 .public-site .recipe-open { display: block; height: 100%; padding: 8px 12px 12px; border-radius: inherit; text-decoration: none; }
 .public-site .recipe-open:hover h2 { text-decoration: underline; }
-.public-site .catalog-card .art { background: transparent; height: clamp(105px, 15vw, 160px); margin-top: 14px; }
-.public-site .catalog-card img { height: 100%; max-height: 100%; aspect-ratio: auto; transform: scale(1.12); }
+.public-site .catalog-card .art {
+  overflow: hidden;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: transparent;
+  height: clamp(105px, 15vw, 160px);
+  margin-top: 14px;
+}
+.public-site .catalog-card img { min-width: 0; min-height: 0; height: 100%; aspect-ratio: auto; transform: scale(1.12); }
 .public-site .catalog-copy { padding-top: 4px; }
 .public-site .catalog-copy h2 { font-size: clamp(1.16rem, 2.3vw, 1.55rem); font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
 .public-site .catalog-copy p { line-height: 1.35; margin-top: 4px; }
