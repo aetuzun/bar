@@ -17,29 +17,32 @@ export async function onRequestGet({request,env}) {
   <title>Insights · The Home Bar</title>
   <style>
     :root {
+      --paper: #fff;
       --ink: #111;
       --muted: #5e5b55;
       --line: #c6c4bc;
       --card: #f6f5f3;
+      --plate: #eeece6;
       font: 100%/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
       color: var(--ink);
-      background: #fff;
+      background: var(--paper);
+      font-synthesis: none;
     }
     * { box-sizing: border-box; }
     body, h1, h2, p, dl, dd { margin: 0; }
-    main { width: min(1040px, 91%); margin-inline: auto; padding-bottom: 44px; }
+    main { width: min(1200px, 91%); margin-inline: auto; padding-bottom: 44px; }
     header {
       display: flex;
       align-items: center;
-      min-height: 60px;
+      min-height: 78px;
       border-bottom: 1px solid var(--ink);
     }
-    header a { font-size: 1.35rem; font-weight: 700; letter-spacing: -.065em; text-decoration: none; }
+    header a { font-size: clamp(1.42rem, 2.5vw, 2rem); font-weight: 700; letter-spacing: -.065em; line-height: 1.1; text-decoration: none; }
     a { color: inherit; }
     a:focus-visible, summary:focus-visible { outline: 2px solid #4f54a1; outline-offset: 3px; }
     .pagehead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; padding-block: 18px 8px; }
     h1 { font-size: clamp(2rem, 4.8vw, 2.85rem); line-height: 1.05; letter-spacing: -.067em; }
-    h2 { font-size: 1.25rem; letter-spacing: -.035em; }
+    h2 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.045em; }
     nav { display: flex; gap: 18px; }
     nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; font-size: .9rem; }
     nav a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: .45em; text-decoration-thickness: 2px; }
@@ -50,19 +53,21 @@ export async function onRequestGet({request,env}) {
     .overview nav:first-child { display: grid; }
     .overview .spotlight { display: grid; grid-template-columns: minmax(0, 1fr) minmax(45px, 35%); align-items: end; gap: 6px; padding: 10px 13px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: #fff; white-space: normal; }
     .spotlight[aria-current], .spotlight:hover { text-decoration: none; }
-    .spotlight[aria-current] { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px #fff; }
+    .spotlight[aria-current] .spotlight-label { text-decoration: underline; text-underline-offset: .3em; }
     .spotlight-copy { display: grid; gap: 3px; min-width: 0; }
     .spotlight-copy strong { font-size: clamp(1.45rem, 3vw, 2.35rem); line-height: 1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
     .spotlight-label { font-size: .82rem; }
-    .spotlight .change { color: #eeece6; font-size: .72rem; }
+    .spotlight .change { color: var(--plate); font-size: .72rem; }
     .mini { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 1px; height: 34px; padding-bottom: 2px; border-bottom: 1px solid #fff6; }
-    .mini span { height: var(--height); background: #eeece6; }
-    .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid #dedbd4; border-radius: 8px; }
+    .mini span { height: var(--height); background: var(--plate); }
+    .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-block: 1px solid var(--line); }
     .activity .metric { grid-template-columns: minmax(0, 1fr) auto minmax(70px, 26%); align-items: center; min-height: 35px; gap: 8px; background: none; padding: 4px 10px; white-space: normal; }
-    .activity .metric + .metric { border-top-color: #dedbd4; }
+    .activity .metric { border-radius: 0; }
+    .activity .metric + .metric { border-top-color: var(--line); }
     .activity .metric strong { font-size: .95rem; }
     .activity .change { text-align: right; }
-    .activity .metric[aria-current] { background: #eeece6; border-color: var(--ink); text-decoration: none; }
+    .activity .metric[aria-current] { background: var(--plate); text-decoration: none; }
+    .activity .metric[aria-current] > span:first-child { text-decoration: underline; text-underline-offset: .3em; }
     .activity .metric:hover { background: var(--card); }
     .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 14px; gap: 5px; }
     .metric {
@@ -108,20 +113,24 @@ export async function onRequestGet({request,env}) {
     .plot { position: relative; height: clamp(98px, 19vh, 164px); border-block: 1px solid var(--line); }
     .gridlines, .fill, .line { position: absolute; inset: 0; pointer-events: none; }
     .gridlines { display: flex; flex-direction: column; justify-content: space-evenly; }
-    .gridlines span { border-bottom: 1px solid #dedbd4; }
-    .fill { background: #e6e2d9; }
+    .gridlines span { border-bottom: 1px solid var(--line); }
+    .fill { background: var(--plate); }
     .line { background: var(--ink); }
     .line.previous { background: #6b675e; mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px); }
     .chart-dates { grid-column: 2; display: flex; justify-content: space-between; font-size: .72rem; }
-    summary { cursor: pointer; min-height: 42px; padding-block: 10px; }
+    summary { cursor: pointer; min-height: 44px; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    :is(.daily, .more) > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 650; letter-spacing: -.024em; }
+    :is(.daily, .more) > summary::after { content: "+"; font: 400 1.2rem Arial, sans-serif; }
+    :is(.daily, .more)[open] > summary::after { content: "−"; }
     .daily, .more { border-top: 1px solid var(--line); margin-top: 10px; }
     table { border-collapse: collapse; width: 100%; font-size: .8rem; }
-    th, td { padding: 5px 4px; text-align: left; border-top: 1px solid #dedbd4; }
+    th, td { padding: 5px 4px; text-align: left; border-top: 1px solid var(--line); }
     td { font-variant-numeric: tabular-nums; }
     .note { margin-top: 8px; color: var(--muted); }
     @media (max-width: 540px) {
-      header { min-height: 48px; }
-      header a { font-size: 1.18rem; }
+      header { min-height: 64px; }
+      header a { font-size: 1.24rem; }
       .pagehead { padding-block: 12px 3px; }
       nav { gap: 12px; }
       nav a { font-size: .81rem; }
@@ -136,26 +145,47 @@ export async function onRequestGet({request,env}) {
       .metric span, .metric .change { font-size: .7rem; }
       .trend { padding-inline: 10px; }
     }
-    .metric-guide { margin-top: 14px; border-top: 1px solid var(--line); }
-    .metric-guide > summary { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .86rem; }
-    .metric-guide > summary::-webkit-details-marker { display: none; }
+    .metric-guide { position: relative; width: max-content; margin: 8px 0 0 auto; }
+    .metric-guide > summary { display: grid; place-items: center; width: 44px; padding: 0; color: var(--ink); }
     .info-icon {
-      display: inline-grid;
+      display: grid;
       place-items: center;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border: 1px solid currentColor;
       border-radius: 50%;
-      font-size: .72rem;
+      font-size: .7rem;
+      line-height: 1;
       font-weight: 700;
     }
-    .guide-chevron { margin-inline-start: auto; }
-    .metric-guide[open] .guide-chevron { transform: rotate(180deg); }
-    .guide-content { padding: 0 0 12px 26px; max-width: 70ch; font-size: .85rem; }
-    .guide-content p { color: var(--muted); margin-bottom: 9px; }
+    .guide-content {
+      display: none;
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: 100%;
+      z-index: 2;
+      width: min(26rem, 91vw);
+      max-height: 70vh;
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: .86rem;
+    }
+    .metric-guide[open] .guide-content { display: block; }
+    @supports selector(details::details-content) {
+      .metric-guide:not([open]):has(summary:focus-visible)::details-content { content-visibility: visible; }
+      .metric-guide:not([open]):has(summary:focus-visible) .guide-content { display: block; }
+      @media (hover: hover) {
+        .metric-guide:not([open]):hover::details-content { content-visibility: visible; }
+        .metric-guide:not([open]):hover .guide-content { display: block; }
+      }
+    }
+    .guide-content p { color: var(--muted); margin-bottom: 8px; }
     .guide-content dt { font-weight: 700; }
     .guide-content dd { margin-top: 2px; }
-    .guide-content dl > div { padding-block: 7px; border-top: 1px solid #dedbd4; }
+    .guide-content dl > div { padding-block: 8px; border-top: 1px solid var(--line); }
   </style>
 </head>
 <body>
@@ -374,8 +404,9 @@ function report(rows, days, now, selected) {
     <nav class="totals" aria-label="More metrics">${cards(metrics.slice(4))}</nav>
   </details>
   <details class="metric-guide">
-    <summary><span class="info-icon" aria-hidden="true">i</span> What these numbers mean <span class="guide-chevron" aria-hidden="true">⌄</span></summary>
+    <summary aria-label="What these numbers mean"><span class="info-icon" aria-hidden="true">i</span></summary>
     <div class="guide-content">
+      <h2>What these numbers mean</h2>
       <p>Insights counts recorded actions. The totals do not identify individual people, bottles, or cocktails.</p>
       <dl>${guideEntries}</dl>
     </div>
