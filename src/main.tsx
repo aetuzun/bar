@@ -64,9 +64,14 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
     if (!intro) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => setIntro(false);
+    const stopIfPaused = () => { if (paused()) stop(); };
+    window.addEventListener("bar-motion-change", stopIfPaused);
     motion.addEventListener("change", stop);
     if (motion.matches) stop();
-    return () => motion.removeEventListener("change", stop);
+    return () => {
+      window.removeEventListener("bar-motion-change", stopIfPaused);
+      motion.removeEventListener("change", stop);
+    };
   }, [intro]);
   return (
     <header className={intro ? "site-header guest-header" : "site-header"} data-compact={compact}>
@@ -153,12 +158,15 @@ function ThanksgivingToast() {
 
 function MotionControl() {
   const [paused, setPaused] = useState(() => document.documentElement.hasAttribute("data-paused"));
-  return <button className="motion-control" onClick={() => {
+  const label = paused ? "Resume animations" : "Pause animations";
+  return <button type="button" className="motion-control" aria-label={label} title={label} onClick={() => {
     document.documentElement.toggleAttribute("data-paused", !paused);
     setPaused(!paused);
     try { sessionStorage.setItem("bar-motion-paused", String(!paused)); } catch { /* This page only. */ }
     window.dispatchEvent(new Event("bar-motion-change"));
-  }}>{paused ? "Resume motion" : "Pause motion"}</button>;
+  }}><svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={paused ? "M8 5v14l11-7Z" : "M9 5v14m6-14v14"} />
+  </svg></button>;
 }
 
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
@@ -188,7 +196,6 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
         <a key={label} href={`./${slug(label)}.html`} aria-current={page === slug(label) ? "page" : undefined}>{label}</a>
       ))}
     </div>}
-    <MotionControl />
     <small className="footer-copyright">© 2026 The Home.Bar</small>
   </div></footer>;
 }
@@ -767,8 +774,9 @@ function Recipes({
     : remaining.filter(r => filter === "All" || families[r.id] === filter);
   return (
     <>
-      <div className="pagehead">
+      <div className="pagehead motion-head">
         <h1>Recipes</h1>
+        <MotionControl />
       </div>
       <div className="filter-bar">
       <div className="filters">
@@ -914,7 +922,7 @@ function GuestList({
   );
   return (
     <>
-      <div className="pagehead"><h1>{title}</h1></div>
+      <div className="pagehead motion-head"><h1>{title}</h1><MotionControl /></div>
       {filters}
       <div className="guest-list">
         {menuSections(visible, id => pours[Number(id.slice(1))]).map(section => <section className="menu-section" key={section.name}>
@@ -985,8 +993,9 @@ function Menu({
     ...state.items.filter(item => eligible(item) && inStock(item) && !state.draft.includes("pour:" + item.id)).map(item => item.name)];
   return (
     <>
-      <div className="pagehead">
+      <div className="pagehead motion-head">
         <h1>Menu</h1>
+        <MotionControl />
       </div>
       <div className="filter-bar">
         {filters || <div className="filters"><button aria-pressed="true">All</button></div>}
@@ -1333,6 +1342,7 @@ function AboutGallery() {
   };
 
   return <section className="about-gallery" aria-label="Cocktail gallery">
+    <div className="about-motion"><MotionControl /></div>
     <div className="about-gallery-window" {...scrolling}>
       <div className="about-gallery-track">
         {[false, true].map(copy => <div className="about-gallery-run" key={String(copy)} aria-hidden={copy || undefined}>
@@ -1438,15 +1448,15 @@ function AnalyticsPreference() {
   const [failed, setFailed] = useState(false);
   if (privacySignal()) return <p>Your browser’s privacy signal has turned off usage counts.</p>;
   return <>
-    <label><input type="checkbox" checked={disabled} onChange={event => {
+    <label><input type="checkbox" checked={!disabled} onChange={event => {
       try {
-        setAnalyticsDisabled(event.target.checked);
-        setDisabled(event.target.checked);
+        setAnalyticsDisabled(!event.target.checked);
+        setDisabled(!event.target.checked);
         setFailed(false);
       } catch {
         setFailed(true);
       }
-    }} /> Turn off usage counts in this browser</label>
+    }} /> Allow basic analytics in this browser</label>
     {failed && <p role="status">Your browser could not save the preference.</p>}
   </>;
 }
