@@ -136,6 +136,26 @@ export async function onRequestGet({request,env}) {
       .metric span, .metric .change { font-size: .7rem; }
       .trend { padding-inline: 10px; }
     }
+    .metric-guide { margin-top: 14px; border-top: 1px solid var(--line); }
+    .metric-guide > summary { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .86rem; }
+    .metric-guide > summary::-webkit-details-marker { display: none; }
+    .info-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .guide-chevron { margin-inline-start: auto; }
+    .metric-guide[open] .guide-chevron { transform: rotate(180deg); }
+    .guide-content { padding: 0 0 12px 26px; max-width: 70ch; font-size: .85rem; }
+    .guide-content p { color: var(--muted); margin-bottom: 9px; }
+    .guide-content dt { font-weight: 700; }
+    .guide-content dd { margin-top: 2px; }
+    .guide-content dl > div { padding-block: 7px; border-top: 1px solid #dedbd4; }
   </style>
 </head>
 <body>
@@ -289,6 +309,18 @@ function report(rows, days, now, selected) {
   const entries = currentDates.map((day, i) =>
     `<tr><th scope="row">${short(day)}</th><td>${number.format(current[i])}</td><td>${short(previousDates[i])}</td><td>${number.format(previous[i])}</td></tr>`).join("");
   const metrics = Object.entries(labels);
+  const definitions = {
+    visit: "Loads of The Home Bar, including refreshes and repeat visits.",
+    bottle_added: "New bottles added to a bar. Edits to existing bottles do not count.",
+    cocktail_saved: "Cocktails added to Saved using the heart. Removing a favorite does not subtract from this total.",
+    custom_cocktail_created: "New custom recipes created and saved. Edits to existing recipes do not count.",
+    menu_published: "Guest menus published, including when an updated menu is published again.",
+    guest_menu_opened: "Opens of a guest menu. Repeat opens can count again.",
+    menu_saved: "Named copies of a menu saved for later.",
+    backup_restored: "Backups successfully restored.",
+  };
+  const guideEntries = metrics.map(([event, label]) =>
+    `<div><dt>${label}</dt><dd>${definitions[event]}</dd></div>`).join("");
   const traffic = metricStats("visit");
   const loads = currentDates.map(day => value(day, "visit"));
   const maxLoads = Math.max(1, ...loads);
@@ -340,5 +372,12 @@ function report(rows, days, now, selected) {
   <details class="more"${metrics.findIndex(([event]) => event === metric) >= 4 ? " open" : ""}>
     <summary>More metrics</summary>
     <nav class="totals" aria-label="More metrics">${cards(metrics.slice(4))}</nav>
+  </details>
+  <details class="metric-guide">
+    <summary><span class="info-icon" aria-hidden="true">i</span> What these numbers mean <span class="guide-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="guide-content">
+      <p>Insights counts recorded actions. The totals do not identify individual people, bottles, or cocktails.</p>
+      <dl>${guideEntries}</dl>
+    </div>
   </details>`;
 }
