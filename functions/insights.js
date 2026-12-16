@@ -1,6 +1,9 @@
 export async function onRequestGet({request,env}) {
   const url = new URL(request.url);
-  const {BAR_ACCESS_TEAM:team,BAR_ACCESS_AUD:aud,BAR_CF_ACCOUNT:account,BAR_ANALYTICS_READ_TOKEN:token}=env;
+  const team = env.BAR_ACCESS_TEAM?.trim().replace(/\/$/, "");
+  const aud = env.BAR_ACCESS_AUD?.trim();
+  const account = env.BAR_CF_ACCOUNT?.trim();
+  const token = env.BAR_ANALYTICS_READ_TOKEN?.trim();
   const headers={
     "Content-Type":"text/html; charset=utf-8", "Cache-Control":"private, no-store",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
@@ -23,12 +26,29 @@ export async function onRequestGet({request,env}) {
     table{border-collapse:collapse;width:100%;text-align:left}caption{text-align:left;color:#4f554b}td,th{padding:5px 8px;border-bottom:1px solid #eceee7}td:last-child{text-align:right}
   </style></head><body><main><header>The Home · Bar</header><h1>Insights</h1>${body}</main></body></html>`,{status,headers});
 
-  if (url.origin !== "https://thehome.bar" ||
-      !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(team ?? "") ||
-      !/^[a-f0-9]{32}$/i.test(account ?? "") || !aud || !token ||
-      !(await authorize(request.headers.get("Cf-Access-Jwt-Assertion"),team,aud))) {
-    return reply("<p>Cloudflare Access sign-in is required.</p>",403);
+  if (url.origin !== "https://thehome.bar") {
+    return reply("<p>Open Insights at thehome.bar.</p>",403);
   }
+
+  if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(team ?? "") || !/^[a-f0-9]{64}$/i.test(aud ?? "")) {
+    return reply("<p>Insights sign-in settings are incomplete.</p>",503);
+  }
+
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion")?.trim();
+  const accessCookie = request.headers.get("Cookie")?.split(";")
+    .map(cookie => cookie.trim())
+    .find(cookie => cookie.startsWith("CF_Authorization="));
+  const accessToken = assertion || accessCookie?.slice("CF_Authorization=".length);
+  if (!(await authorize(accessToken,team,aud))) {
+    return reply(accessToken
+      ? "<p>Insights could not verify your Cloudflare Access session.</p>"
+      : "<p>Cloudflare Access sign-in is required.</p>",403);
+  }
+
+  if (!/^[a-f0-9]{32}$/i.test(account ?? "") || !token) {
+    return reply("<p>Insights is signed in, but its analytics settings are incomplete.</p>",503);
+  }
+
   const days=url.searchParams.get("days")==="30"?30:7;
   try {
     const query=`SELECT toDate(timestamp) AS day, blob1 AS event, SUM(_sample_interval * double1) AS total
