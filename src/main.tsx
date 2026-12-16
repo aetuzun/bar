@@ -1361,7 +1361,7 @@ function App() {
   useEffect(() => {
     const heading = document.querySelector("main h1");
     const page = hash.startsWith("#guest") ? "Guest menu" : hash.startsWith("#qr/") ? "Menu QR code" : heading?.textContent;
-    document.title = page + " · The Home Bar";
+    document.title = page === "Bar" || !page ? "The Home · Bar" : page + " · The Home Bar";
     if (previousHash.current !== hash && heading instanceof HTMLElement) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
