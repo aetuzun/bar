@@ -100,9 +100,9 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
 }
 
 const shortcuts = document.querySelector(".entry-pills");
-const shortcutTrack = shortcuts?.querySelector<HTMLElement>(".entry-shortcut-track");
-const allRecipes = shortcuts?.querySelector<HTMLAnchorElement>(".all-recipes");
-if (shortcuts && shortcutTrack) {
+const bottleLinks = shortcuts?.querySelector(".entry-bottle-links");
+const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links");
+if (shortcuts && bottleLinks && cocktailLinks) {
   const featuredLinks = (id: string) => {
     const template = document.querySelector<HTMLTemplateElement>(id);
     const links = [...(template?.content.querySelectorAll("a") ?? [])];
@@ -121,7 +121,8 @@ if (shortcuts && shortcutTrack) {
       if (sessionStorage.getItem("bar-shortcuts") === signature && cocktails[3]) chosen[5] = cocktails[3];
       sessionStorage.setItem("bar-shortcuts", chosen.map(link => link.href).sort().join("|"));
     } catch { /* The random selection still works without storage. */ }
-    shortcutTrack.replaceChildren(...chosen);
+    bottleLinks.replaceChildren(...chosen.slice(0, 3));
+    cocktailLinks.replaceChildren(...chosen.slice(3));
     shortcuts.classList.add("shortcuts-enter");
   }
 }
@@ -131,14 +132,12 @@ const homeInput = homeSearch?.querySelector<HTMLInputElement>("input");
 const homeToggle = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-toggle");
 const homeSubmit = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-submit");
 const homeSearchIcon = homeToggle?.querySelector("span");
-if (homeSearch && homeInput && homeToggle && homeSubmit && homeSearchIcon && shortcutTrack && allRecipes) {
+if (homeSearch && homeInput && homeToggle && homeSubmit && homeSearchIcon) {
   homeSearch.hidden = false;
   const setOpen = (open: boolean) => {
     homeSearch.dataset.open = String(open);
     homeInput.disabled = !open;
     homeSubmit.hidden = !open;
-    shortcutTrack.inert = open;
-    allRecipes.inert = open;
     homeToggle.setAttribute("aria-expanded", String(open));
     homeToggle.setAttribute("aria-label", open ? "Close search" : "Search recipes");
     homeSearchIcon.className = open ? "search-close" : "search-icon";

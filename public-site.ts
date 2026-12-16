@@ -178,7 +178,8 @@ function landing() {
                 <button type="submit" class="entry-search-submit" aria-label="Submit search" hidden><span class="search-icon" aria-hidden="true"></span></button>
               </form>
               <div class="entry-shortcut-track">
-                ${bottles.slice(0, 3).join("")}${cocktails.slice(0, 3).join("")}
+                <div class="entry-bottle-links">${bottles.slice(0, 3).join("")}</div>
+                <div class="entry-cocktail-links">${cocktails.slice(0, 3).join("")}</div>
               </div>
               <a class="all-recipes" href="./recipes/">All recipes</a>
             </div>
