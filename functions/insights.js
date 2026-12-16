@@ -46,38 +46,71 @@ export async function onRequestGet({request,env}) {
     .period, .message, .chart-dates, caption { color: var(--muted); }
     .period, .note { font-size: .82rem; }
     .message { margin-top: 8px; }
-    .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--card); margin-block: 14px 18px; }
-    .totals > div { min-width: 0; padding: 8px 14px; border-inline-end: 1px solid #dedbd4; }
-    .totals > div:last-child { border-inline-end: 0; }
-    .totals dt { font-size: .81rem; color: var(--muted); }
-    .totals dd { margin-top: 1px; font-size: 1.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-    .trends { margin-top: 5px; border-top: 1px solid var(--ink); }
-    .trend { border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; min-height: 44px; padding-block: 11px; }
-    .trend > summary { position: relative; padding-inline-end: 64px; font-size: .95rem; font-weight: 650; }
-    .trend-total { position: absolute; inset-inline-end: 4px; font-variant-numeric: tabular-nums; }
-    .plot { background: var(--card); padding: 8px 12px 5px; }
-    .bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: min(.65vw, 6px); border-bottom: 1px solid var(--line); height: 85px; }
-    .bars span { height: var(--height); background: var(--ink); }
-    .chart-dates { display: flex; justify-content: space-between; font-size: .72rem; margin-top: 3px; }
-    .empty { min-height: 55px; display: grid; place-items: center; color: var(--muted); font-size: .85rem; }
-    .daily > summary { color: var(--muted); font-size: .82rem; }
-    table { border-collapse: collapse; width: 100%; font-size: .86rem; }
-    caption { text-align: left; padding-block: 2px 6px; }
-    th, td { padding: 5px 8px; text-align: left; border-top: 1px solid #dedbd4; }
-    td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-    .note { margin-top: 12px; color: var(--muted); }
+    .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 14px; gap: 5px; }
+    .metric {
+      display: grid;
+      align-content: start;
+      gap: 3px;
+      min-width: 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: var(--card);
+      text-decoration: none;
+    }
+    .metric:hover, .totals .metric[aria-current] { border-color: var(--ink); text-decoration: none; }
+    .metric span, .comparison, .chart-dates, .scale, .more summary, .daily summary { color: var(--muted); }
+    .metric span { font-size: .81rem; }
+    .metric .change { font-size: .74rem; }
+    .metric strong { font-size: clamp(1.2rem, 3vw, 1.7rem); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .trend { border-radius: 12px; background: var(--card); padding: 14px 16px 10px; }
+    .comparison { margin-top: 3px; font-size: .82rem; }
+    .key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; font-size: .78rem; }
+    .key span { display: inline-flex; align-items: center; gap: 6px; }
+    .key span::before { content: ""; width: 18px; border-top: 2px solid var(--ink); }
+    .key .prior::before { border-top: 2px dashed #6b675e; }
+    .chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+    .chart-readout {
+      grid-column: 2;
+      display: grid;
+      grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+      align-content: end;
+      position: relative;
+      min-height: 42px;
+    }
+    .readout { display: none; position: absolute; inset-inline: 0; bottom: 5px; font-size: .76rem; line-height: 1.25; }
+    .readout strong { margin-inline-end: 6px; }
+    .day { cursor: crosshair; position: relative; }
+    .day input { position: absolute; opacity: 0; }
+    .day::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+    .day:has(input:checked)::after, .day:hover::after { background: #1111; }
+    .day:focus-within { outline: 2px solid #4f54a1; outline-offset: -2px; z-index: 1; }
+    .picker { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); position: absolute; inset: 0; }
+    .scale { display: flex; flex-direction: column; justify-content: space-between; font-size: .72rem; text-align: right; line-height: 0; padding-block: 1px; }
+    .plot { position: relative; height: clamp(98px, 19vh, 164px); border-block: 1px solid var(--line); }
+    .gridlines, .fill, .line { position: absolute; inset: 0; pointer-events: none; }
+    .gridlines { display: flex; flex-direction: column; justify-content: space-evenly; }
+    .gridlines span { border-bottom: 1px solid #dedbd4; }
+    .fill { background: #e6e2d9; }
+    .line { background: var(--ink); }
+    .line.previous { background: #6b675e; mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 8px); }
+    .chart-dates { grid-column: 2; display: flex; justify-content: space-between; font-size: .72rem; }
+    summary { cursor: pointer; min-height: 42px; padding-block: 10px; }
+    .daily, .more { border-top: 1px solid var(--line); margin-top: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+    th, td { padding: 5px 4px; text-align: left; border-top: 1px solid #dedbd4; }
+    td { font-variant-numeric: tabular-nums; }
+    .note { margin-top: 8px; color: var(--muted); }
     @media (max-width: 540px) {
       header { min-height: 48px; }
       header a { font-size: 1.18rem; }
       .pagehead { padding-block: 12px 3px; }
       nav { gap: 12px; }
       nav a { font-size: .81rem; }
-      .totals { margin-block: 10px 14px; }
-      .totals > div { padding-inline: 7px; }
-      .totals dt { font-size: .69rem; }
-      .totals dd { font-size: 1.25rem; }
-      .bars { height: 67px; }
+      .totals { margin-block: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric { padding: 6px 8px; gap: 2px; }
+      .metric span, .metric .change { font-size: .7rem; }
+      .trend { padding-inline: 10px; }
     }
   </style>
 </head>
@@ -115,9 +148,11 @@ export async function onRequestGet({request,env}) {
   }
 
   const days=url.searchParams.get("days")==="30"?30:7;
+  const now = new Date();
+  const start = utcDate(now, 1 - 2 * days);
   try {
     const query=`SELECT toDate(timestamp) AS day, blob1 AS event, SUM(_sample_interval * double1) AS total
-      FROM home_bar_events WHERE timestamp >= toStartOfDay(NOW()) - INTERVAL '${days-1}' DAY
+      FROM home_bar_events WHERE timestamp >= toDateTime('${start} 00:00:00', 'UTC')
       GROUP BY day, event ORDER BY day FORMAT JSON`;
     const result=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/analytics_engine/sql`,{
       method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
@@ -126,7 +161,7 @@ export async function onRequestGet({request,env}) {
     if(!result.ok) return message("Counts are unavailable. Check the analytics token and try again.",502);
     const {data}=await result.json();
     if(!Array.isArray(data)) throw new Error("Missing count data");
-    return reply(report(data,days));
+    return reply(report(data, days, now, url.searchParams.get("metric")));
   } catch {
     return message("Counts are temporarily unavailable. Refresh to try again.",502);
   }
@@ -158,60 +193,107 @@ async function authorize(token,team,aud) {
   }
 }
 
-function report(rows,days) {
-  const labels={visit:"Page loads",bottle_added:"Bottles added",cocktail_saved:"Cocktails saved",
-    menu_published:"Menus published",guest_menu_opened:"Guest menus opened",custom_cocktail_created:"Custom cocktails created",
-    menu_saved:"Named menus saved",backup_restored:"Backups restored"};
-  const today=new Date();
-  const dates=Array.from({length:days},(_,i)=>new Date(Date.UTC(today.getUTCFullYear(),
-    today.getUTCMonth(),today.getUTCDate()-days+1+i)).toISOString().slice(0,10));
-  const counts=new Map();
-  for(const {day,event,total} of rows) {
-    const amount=Number(total);
-    if(dates.includes(day)&&Object.hasOwn(labels,event)&&Number.isFinite(amount)&&amount>=0) counts.set(day+event,amount);
+function utcDate(now, offset) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset))
+    .toISOString().slice(0, 10);
+}
+
+function report(rows, days, now, selected) {
+  const labels = {
+    visit: "Page loads",
+    bottle_added: "Bottles added",
+    cocktail_saved: "Cocktails saved",
+    menu_published: "Menus published",
+    guest_menu_opened: "Guest menus opened",
+    custom_cocktail_created: "Custom cocktails",
+    menu_saved: "Named menus saved",
+    backup_restored: "Backups restored",
+  };
+  const metric = Object.hasOwn(labels, selected) ? selected : "visit";
+  const dates = Array.from({length: 2 * days}, (_, i) => utcDate(now, 1 - 2 * days + i));
+  const from = dates[days];
+  const through = dates.at(-1);
+  const counts = new Map();
+  for (const {day, event, total} of rows) {
+    const amount = Number(total);
+    if (dates.includes(day) && Object.hasOwn(labels, event) && Number.isFinite(amount) && amount >= 0) {
+      counts.set(day + event, amount);
+    }
   }
-  const totals=event=>dates.map(day=>counts.get(day+event)??0);
-  const number=new Intl.NumberFormat("en",{maximumFractionDigits:0});
-  const sum=event=>number.format(totals(event).reduce((a,b)=>a+b,0));
-  const ranges = [7, 30].map(range => `<a href="/insights?days=${range}"${days === range ? ' aria-current="page"' : ""}>${range} days</a>`).join("");
-  const summary = Object.entries(labels).slice(0, 4).map(([event, label]) =>
-    `<div><dt>${label}</dt><dd>${sum(event)}</dd></div>`).join("");
-  const shortDate = new Intl.DateTimeFormat("en", {month:"short", day:"numeric", timeZone:"UTC"});
-  const dateLabel = day => shortDate.format(new Date(day));
-  const trends = Object.entries(labels).map(([event, label]) => {
-    const values = totals(event);
-    const max = Math.max(...values);
-    const bars = max ? values.map(value => `<span style="--height:${100 * value / max}%"></span>`).join("") : "";
-    const plot = bars
-      ? `<div class="plot" aria-hidden="true">
-          <div class="bars">${bars}</div>
-          <div class="chart-dates"><span>${dateLabel(dates[0])}</span><span>${dateLabel(dates.at(-1))}</span></div>
-        </div>`
-      : '<p class="empty plot">No events in this period.</p>';
-    const entries = dates.map((day, i) =>
-      `<tr><th scope="row">${day}</th><td>${number.format(values[i])}</td></tr>`).join("");
-    return `<details class="trend"${event === "visit" ? " open" : ""}>
-      <summary>${label}<span class="trend-total">${sum(event)}</span></summary>
-      ${plot}
-      <details class="daily">
-        <summary>Daily counts</summary>
-        <table>
-          <caption>${label} by day (UTC)</caption>
-          <thead><tr><th scope="col">Date</th><th scope="col">Count</th></tr></thead>
-          <tbody>${entries}</tbody>
-        </table>
-      </details>
-    </details>`;
+  const value = (day, event) => Math.round(counts.get(day + event) ?? 0);
+  const sum = (period, event) => period.reduce((total, day) => total + value(day, event), 0);
+  const currentDates = dates.slice(days);
+  const previousDates = dates.slice(0, days);
+  const current = currentDates.map(day => value(day, metric));
+  const previous = previousDates.map(day => value(day, metric));
+  const number = new Intl.NumberFormat("en");
+  const formatDate = new Intl.DateTimeFormat("en", {month: "short", day: "numeric", timeZone: "UTC"});
+  const short = day => formatDate.format(new Date(day));
+  const href = (range, event) => `/insights?days=${range}&amp;metric=${event}`;
+  const ranges = [7, 30].map(range => `<a href="${href(range, metric)}"${days === range ? ' aria-current="page"' : ""}>${range} days</a>`).join("");
+  const cards = entries => entries.map(([event, label]) => {
+    const total = sum(currentDates, event);
+    const before = sum(previousDates, event);
+    const delta = total - before;
+    const difference = delta === 0 ? "No change" : `${delta > 0 ? "+" : "−"}${number.format(Math.abs(delta))} vs prior`;
+    return `<a class="metric" href="${href(days, event)}"${event === metric ? ' aria-current="page"' : ""}>
+      <span>${label}</span><strong>${number.format(total)}</strong><span class="change">${difference}</span>
+    </a>`;
   }).join("");
+
+  const step = Math.max(1, Math.ceil(Math.max(...current, ...previous) / 4));
+  const point = (values, i, offset = 0) =>
+    `${100 * (i + 0.5) / days}% ${Math.min(100, Math.max(0, 99 - 98 * values[i] / (4 * step) + offset))}%`;
+  const trace = values =>
+    values.map((_, i) => point(values, i, -0.75))
+      .concat(values.map((_, i) => point(values, days - 1 - i, 0.75))).join(",");
+  const area = [point(current, 0, 1).split(" ")[0] + " 100%",
+    ...current.map((_, i) => point(current, i)), point(current, days - 1, 1).split(" ")[0] + " 100%"].join(",");
+  const readouts = currentDates.map((day, i) =>
+    `<div class="readout" id="day-${i}">
+      <strong>${short(day)} · ${number.format(current[i])}</strong> ${short(previousDates[i])} · ${number.format(previous[i])} prior
+    </div>`).join("");
+  const selectors = currentDates.map((day, i) =>
+    `<label class="day" id="point-${i}"><input type="radio" name="chart-day" aria-labelledby="day-${i}"${i === days - 1 ? " checked" : ""}></label>`).join("");
+  const readoutRules = currentDates.map((_, i) =>
+    `.chart:has(#point-${i}:hover) #day-${i}, .chart:has(#point-${i} input:checked):not(:has(.day:hover)) #day-${i} { display:block; }`).join("");
+  const ticks = [4, 3, 2, 1, 0].map(tick => `<span>${number.format(tick * step)}</span>`).join("");
+  const entries = currentDates.map((day, i) =>
+    `<tr><th scope="row">${short(day)}</th><td>${number.format(current[i])}</td><td>${short(previousDates[i])}</td><td>${number.format(previous[i])}</td></tr>`).join("");
+  const metrics = Object.entries(labels);
   return `<div class="pagehead">
-    <h1>Insights</h1>
-    <nav aria-label="Date range">${ranges}</nav>
+    <h1>Insights</h1><nav aria-label="Date range">${ranges}</nav>
   </div>
-  <p class="period">${dates[0]} to ${dates.at(-1)} (UTC)</p>
-  <dl class="totals" aria-label="Totals for the selected period">${summary}</dl>
-  <section aria-labelledby="daily-trends">
-    <h2 id="daily-trends">Daily trends</h2>
-    <div class="trends">${trends}</div>
-    <p class="note">Page loads include repeat visits.</p>
-  </section>`;
+  <p class="period">${short(from)}–${short(through)} · UTC</p>
+  <nav class="totals" aria-label="Key metrics">${cards(metrics.slice(0, 4))}</nav>
+  <section class="trend" id="trend" aria-labelledby="daily-trends">
+    <h2 id="daily-trends">${labels[metric]} trend</h2>
+    <p class="comparison">${number.format(sum(currentDates, metric))} this period · ${number.format(sum(previousDates, metric))} in the previous ${days} days</p>
+    <div class="key"><span>This period</span><span class="prior">Previous period</span></div>
+    <style>${readoutRules}</style>
+    <div class="chart" style="--days:${days}">
+      <div class="chart-readout">${readouts}</div>
+      <div class="scale" aria-hidden="true">${ticks}</div>
+      <div class="plot">
+        <div class="gridlines" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="fill" style="clip-path:polygon(${area})"></div>
+        <div class="line previous" style="clip-path:polygon(${trace(previous)})"></div>
+        <div class="line" style="clip-path:polygon(${trace(current)})"></div>
+        <div class="picker" role="radiogroup" aria-label="Inspect daily counts">${selectors}</div>
+      </div>
+      <div class="chart-dates" aria-hidden="true"><span>${short(from)}</span><span>${short(through)}</span></div>
+    </div>
+    <details class="daily">
+      <summary>Daily counts</summary>
+      <table aria-label="Daily counts for ${labels[metric]}, UTC">
+        <thead><tr><th scope="col">Date</th><th scope="col">Count</th><th scope="col">Prior date</th><th scope="col">Prior count</th></tr></thead>
+        <tbody>${entries}</tbody>
+      </table>
+    </details>
+    <p class="note">Today’s count is still in progress.${metric === "visit" ? " Page loads include repeat visits." : ""}</p>
+  </section>
+  <details class="more"${metrics.findIndex(([event]) => event === metric) >= 4 ? " open" : ""}>
+    <summary>More metrics</summary>
+    <nav class="totals" aria-label="More metrics">${cards(metrics.slice(4))}</nav>
+  </details>`;
 }
