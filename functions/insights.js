@@ -46,6 +46,24 @@ export async function onRequestGet({request,env}) {
     .period, .message, .chart-dates, caption { color: var(--muted); }
     .period, .note { font-size: .82rem; }
     .message { margin-top: 8px; }
+    .overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; margin-block: 14px; }
+    .overview nav:first-child { display: grid; }
+    .overview .spotlight { display: grid; grid-template-columns: minmax(0, 1fr) minmax(45px, 35%); align-items: end; gap: 6px; padding: 10px 13px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: #fff; white-space: normal; }
+    .spotlight[aria-current], .spotlight:hover { text-decoration: none; }
+    .spotlight[aria-current] { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px #fff; }
+    .spotlight-copy { display: grid; gap: 3px; min-width: 0; }
+    .spotlight-copy strong { font-size: clamp(1.45rem, 3vw, 2.35rem); line-height: 1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .spotlight-label { font-size: .82rem; }
+    .spotlight .change { color: #eeece6; font-size: .72rem; }
+    .mini { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 1px; height: 34px; padding-bottom: 2px; border-bottom: 1px solid #fff6; }
+    .mini span { height: var(--height); background: #eeece6; }
+    .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid #dedbd4; border-radius: 8px; }
+    .activity .metric { grid-template-columns: minmax(0, 1fr) auto minmax(70px, 26%); align-items: center; min-height: 35px; gap: 8px; background: none; padding: 4px 10px; white-space: normal; }
+    .activity .metric + .metric { border-top-color: #dedbd4; }
+    .activity .metric strong { font-size: .95rem; }
+    .activity .change { text-align: right; }
+    .activity .metric[aria-current] { background: #eeece6; border-color: var(--ink); text-decoration: none; }
+    .activity .metric:hover { background: var(--card); }
     .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 14px; gap: 5px; }
     .metric {
       display: grid;
@@ -107,6 +125,12 @@ export async function onRequestGet({request,env}) {
       .pagehead { padding-block: 12px 3px; }
       nav { gap: 12px; }
       nav a { font-size: .81rem; }
+      .overview { grid-template-columns: 1fr; margin-block: 10px; gap: 5px; }
+      .overview .spotlight { padding: 7px 10px; }
+      .spotlight-copy { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 8px; }
+      .spotlight-copy .change { grid-column: 1 / -1; }
+      .mini { height: 25px; }
+      .activity .metric { min-height: 31px; }
       .totals { margin-block: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .metric { padding: 6px 8px; gap: 2px; }
       .metric span, .metric .change { font-size: .7rem; }
@@ -231,11 +255,15 @@ function report(rows, days, now, selected) {
   const short = day => formatDate.format(new Date(day));
   const href = (range, event) => `/insights?days=${range}&amp;metric=${event}`;
   const ranges = [7, 30].map(range => `<a href="${href(range, metric)}"${days === range ? ' aria-current="page"' : ""}>${range} days</a>`).join("");
-  const cards = entries => entries.map(([event, label]) => {
+  const metricStats = event => {
     const total = sum(currentDates, event);
     const before = sum(previousDates, event);
     const delta = total - before;
-    const difference = delta === 0 ? "No change" : `${delta > 0 ? "+" : "−"}${number.format(Math.abs(delta))} vs prior`;
+    const difference = delta === 0 ? (total === 0 ? "No events" : "No change") : `${delta > 0 ? "+" : "−"}${number.format(Math.abs(delta))} vs prior`;
+    return {total, difference};
+  };
+  const cards = entries => entries.map(([event, label]) => {
+    const {total, difference} = metricStats(event);
     return `<a class="metric" href="${href(days, event)}"${event === metric ? ' aria-current="page"' : ""}>
       <span>${label}</span><strong>${number.format(total)}</strong><span class="change">${difference}</span>
     </a>`;
@@ -261,15 +289,32 @@ function report(rows, days, now, selected) {
   const entries = currentDates.map((day, i) =>
     `<tr><th scope="row">${short(day)}</th><td>${number.format(current[i])}</td><td>${short(previousDates[i])}</td><td>${number.format(previous[i])}</td></tr>`).join("");
   const metrics = Object.entries(labels);
+  const traffic = metricStats("visit");
+  const loads = currentDates.map(day => value(day, "visit"));
+  const maxLoads = Math.max(1, ...loads);
+  const trafficBars = loads.map(total => `<span style="--height:${100 * total / maxLoads}%"></span>`).join("");
+  const trafficCard = `<a class="spotlight" href="${href(days, "visit")}"${metric === "visit" ? ' aria-current="page"' : ""}>
+    <span class="spotlight-copy">
+      <span class="spotlight-label">Page loads</span><strong>${number.format(traffic.total)}</strong>
+      <span class="change">${traffic.difference}</span>
+    </span>
+    <span class="mini" aria-hidden="true">${trafficBars}</span>
+  </a>`;
   return `<div class="pagehead">
     <h1>Insights</h1><nav aria-label="Date range">${ranges}</nav>
   </div>
   <p class="period">${short(from)}–${short(through)} · UTC</p>
-  <nav class="totals" aria-label="Key metrics">${cards(metrics.slice(0, 4))}</nav>
+  <div class="overview">
+    <nav aria-label="Traffic">${trafficCard}</nav>
+    <nav class="activity" aria-label="Bar activity">${cards(metrics.slice(1, 4))}</nav>
+  </div>
   <section class="trend" id="trend" aria-labelledby="daily-trends">
     <h2 id="daily-trends">${labels[metric]} trend</h2>
     <p class="comparison">${number.format(sum(currentDates, metric))} this period · ${number.format(sum(previousDates, metric))} in the previous ${days} days</p>
-    <div class="key"><span>This period</span><span class="prior">Previous period</span></div>
+    <div class="key">
+      <span>${short(from)}–${short(through)}</span>
+      <span class="prior">${short(previousDates[0])}–${short(previousDates.at(-1))}</span>
+    </div>
     <style>${readoutRules}</style>
     <div class="chart" style="--days:${days}">
       <div class="chart-readout">${readouts}</div>
