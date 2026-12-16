@@ -44,7 +44,7 @@ function arrival() {
   const source = Object.hasOwn(taggedSources, tagged) ? taggedSources[tagged] : referring ?? (host ? "other" : "direct");
   const [section, recipe] = location.pathname.split("/").filter(Boolean);
   const landing = section === "recipes"
-    ? (publicRecipes.has(recipe) ? recipe : "recipes")
+    ? (publicRecipes.has(recipe) ? recipe : recipe ? "recipe" : "recipes")
     : section === "app" || section === "app.html" || (section === undefined && Boolean(location.hash)) ? "app"
       : section ? "info" : "home";
   return {source, landing};

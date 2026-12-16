@@ -8,7 +8,7 @@ export const landingNames = {
   home: "Home", app: "Bar app", recipes: "Recipe index", negroni: "Negroni",
   "dry-martini": "Dry Martini", "old-fashioned": "Old Fashioned",
   margarita: "Margarita", daiquiri: "Daiquiri", "hugo-spritz": "Hugo Spritz",
-  info: "Other public pages",
+  recipe: "Other recipe pages", info: "Other public pages",
 };
 
 export function utcDate(now, offset) {

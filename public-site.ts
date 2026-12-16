@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { measure, recipes } from "./src/data";
+import { measure, recipes, recipeArtId, recipeNotes, recipeReferences } from "./src/data";
 
 const origin = "https://thehome.bar";
 const firstRecipes = [
@@ -30,6 +30,17 @@ const firstRecipes = [
 });
 
 type Entry = (typeof firstRecipes)[number];
+const publicRecipes: Entry[] = [
+  ...firstRecipes,
+  ...recipes.filter(recipe => !firstRecipes.some(entry => entry.id === recipe.id)).map(recipe => ({
+    id: recipe.id, slug: recipe.id, recipe, minutes: 5,
+    glass: ({rocks: "Rocks glass", tall: "Tall glass", coupe: "Coupe", martini: "Cocktail glass", flute: "Flute", spritz: "Wine glass"} as Record<string, string>)[recipe.glass] ?? "Cocktail glass",
+    style: /shake/i.test(recipe.steps) ? "Shaken" : /stir/i.test(recipe.steps) ? "Stirred" : "Built",
+    description: recipe.name + " recipe with " + recipe.ingredients.slice(0, 3).map(([kind]) => kind).join(", ") + ".",
+    tip: recipeNotes[recipe.id] ?? "",
+  })),
+];
+const coverArt = (entry: Entry) => "/images/cocktails/" + recipeArtId(entry.recipe) + ".svg";
 type Page = { title: string; description: string; path: string; image?: string; schema?: object };
 const home: Page = {
   title: "The Home Bar | Cocktail recipes and a bar you can build",
@@ -39,7 +50,7 @@ const home: Page = {
 };
 const recipeIndex: Page = {
   title: "Classic Cocktail Recipes | The Home Bar",
-  description: "Six classic cocktails for your home bar, with measurements, mixing instructions, and practical tips.",
+  description: "Cocktails for your home bar, with measurements, mixing instructions, and practical tips.",
   path: "/recipes/",
   image: "/images/cocktails/negroni.svg",
 };
@@ -87,34 +98,39 @@ function shell(content: string, root: string, recipePage: boolean) {
 }
 
 function artwork(entry: Entry, root: string, lazy = false) {
-  return `<div class="art"><img src="${root}images/cocktails/${entry.slug}.svg"
-    alt="Illustration of a ${escape(entry.recipe.name)}" width="320" height="320"${lazy ? ' loading="lazy"' : ""}></div>`;
+  const id = recipeArtId(entry.recipe);
+  return `<div class="art"><img src="${root}images/cocktails/${id}.svg"
+    alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"${lazy ? ' loading="lazy"' : ""}></div>`;
 }
 
 function cards(entries: Entry[], root: string) {
-  return `<div class="recipe-grid">${entries.map(entry => `<a href="${root}recipes/${entry.slug}/">
-    ${artwork(entry, root, true)}<h2>${escape(entry.recipe.name)}</h2>
-    <p>${escape(entry.recipe.style)}</p>
-  </a>`).join("")}</div>`;
+  return `<div class="catalog-grid">${entries.map(entry => {
+    const ingredients = entry.recipe.ingredients.map(([kind]) => kind).join(" · ");
+    return `<article class="catalog-card" data-cocktail="${escape(entry.recipe.name + " " + ingredients)}">
+      <a class="recipe-open" href="${root}recipes/${entry.slug}/">
+        ${artwork(entry, root, true)}<div class="catalog-copy"><h2>${escape(entry.recipe.name)}</h2>
+        <p>${escape(entry.recipe.style)}</p><small>${escape(ingredients)}</small></div>
+      </a>
+    </article>`;
+  }).join("")}</div>`;
 }
 
 function landing() {
-  return shell(`<section class="hero">
-    <div>
-      <h1>Make a drink with what you have.</h1>
-      <p class="lead">Keep track of your bottles, find cocktails you can make, and share a menu when friends come over.</p>
-      <div class="actions"><a class="primary" href="./app.html#bar">Open your bar</a><a href="./recipes/">Browse cocktail recipes</a></div>
-    </div>
-    ${artwork(firstRecipes[0], "./")}
-  </section>
-  <section class="features" aria-label="The Home Bar features">
-    <div><h2>Build your bar</h2><p>Keep a list of the bottles you have and what you need to restock.</p></div>
-    <div><h2>Find a cocktail</h2><p>See what you can make now and what’s one ingredient away.</p></div>
-    <div><h2>Share a guest menu</h2><p>Pick a short list of drinks and send guests a link or QR code.</p></div>
-  </section>
-  <section class="section"><h2>Classic cocktails</h2>${cards(firstRecipes.slice(0, 3), "./")}
-    <div class="actions"><a href="./recipes/">See all six recipes</a></div>
-  </section>`, "./", false);
+  return `<a class="skip-link" href="#main-content">Skip to content</a>
+    <main class="entry-page" id="main-content">
+      <div class="entry-art"><img src="./images/landing-study.jpg" alt="Oil study of a Negroni in evening light" width="1774" height="887" fetchpriority="high"></div>
+      <div class="entry-copy">
+        <div class="entry-heading">
+          <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
+          <a class="entry-open" href="./app.html#bar">Open your bar</a>
+        </div>
+        <p>Make a drink with what you have.</p>
+      </div>
+      <footer class="entry-links">
+        <a href="./recipes/">Cocktail recipes</a>
+        <nav aria-label="Site information"><a href="./about.html">About</a><a href="./help.html">Help</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a></nav>
+      </footer>
+    </main>`;
 }
 
 function ingredientName(kind: string, unit: string) {
@@ -137,11 +153,11 @@ function recipePage(entry: Entry) {
     title: `${recipe.name} Recipe | The Home Bar`,
     description: entry.description,
     path: `/recipes/${entry.slug}/`,
-    image: `/images/cocktails/${entry.slug}.svg`,
+    image: coverArt(entry),
     schema: {
       "@context": "https://schema.org", "@type": "Recipe",
       name: `${recipe.name} Cocktail`, description: entry.description,
-      image: `${origin}/images/cocktails/${entry.slug}.svg`,
+      image: origin + coverArt(entry),
       author: {"@type": "Organization", name: "The Home Bar"},
       prepTime: `PT${entry.minutes}M`, totalTime: `PT${entry.minutes}M`,
       recipeYield: "1 cocktail", recipeCategory: "Cocktail",
@@ -152,6 +168,7 @@ function recipePage(entry: Entry) {
   return {
     page,
     content: shell(`<a class="back" href="../">All cocktails</a>
+    <article data-recipe-detail>
     <section class="recipe-lead">
       <div><h1>${escape(recipe.name)}</h1><p class="lead">${escape(entry.description)}</p>
       <dl class="recipe-meta"><div><dt>Makes</dt><dd>1 drink</dd></div><div><dt>Method</dt><dd>${entry.style}</dd></div>
@@ -165,11 +182,15 @@ function recipePage(entry: Entry) {
       </section>
       <section><h2>How to make it</h2>
         <ol class="method">${steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
-        <p>${escape(entry.tip)}</p>
         <div class="actions"><a class="primary" href="${root}app.html#recipes">Find drinks for your bar</a></div>
       </section>
     </div>
-    <section class="section"><h2>More cocktails</h2><ul class="related">${firstRecipes.filter(other => other !== entry)
+    ${recipeNotes[recipe.id] || recipeReferences[recipe.id] ? `<aside class="public-recipe-note" aria-label="Recipe notes">
+      ${recipeNotes[recipe.id] ? `<h2>At the bar</h2><p>${escape(recipeNotes[recipe.id])}</p>` : ""}
+      ${recipeReferences[recipe.id] ? `<a href="${recipeReferences[recipe.id]}">IBA reference</a>` : ""}
+    </aside>` : ""}
+    </article>
+    <section class="section"><h2>More cocktails</h2><ul class="related">${publicRecipes.filter(other => other !== entry).slice(0, 5)
       .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root, true),
   };
 }
@@ -206,16 +227,20 @@ ${meta(page, root)}
 ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
 </head><body class="public-site">${content}</body></html>`);
       };
-      write(recipeIndex, shell(`<div class="title-group"><h1>Cocktail recipes</h1><p class="lead">Six classics to make at home, with measurements and simple mixing instructions.</p></div>
-        ${cards(firstRecipes, "../")}`, "../", true), "../");
-      for (const entry of firstRecipes) {
+      write(recipeIndex, shell(`<div class="title-group"><h1>Cocktail recipes</h1><form class="catalog-find" role="search" hidden><label for="catalog-search">Find a cocktail</label><input type="search" id="catalog-search" placeholder="Name or ingredient" autocomplete="off"></form></div>
+        <p class="catalog-empty" role="status" hidden>No cocktails match.</p>
+        ${cards(publicRecipes, "../")}
+        <p class="catalog-source">House proportions and instructions. IBA references appear on selected classics.</p>
+        <dialog class="catalog-sheet" aria-label="Cocktail recipe"><button class="catalog-close" type="button" aria-label="Close recipe">×</button><div class="catalog-sheet-body"></div><a class="catalog-permalink" href="">Open recipe page</a></dialog>`, "../", true), "../");
+      for (const entry of publicRecipes) {
         const {page, content} = recipePage(entry);
         write(page, content, "../../");
         const imageFolder = resolve(output, "images/cocktails");
         mkdirSync(imageFolder, {recursive:true});
-        copyFileSync(resolve(source, `src/plates/${entry.id}.svg`), resolve(imageFolder, entry.slug + ".svg"));
+        const id = recipeArtId(entry.recipe);
+        copyFileSync(resolve(source, `src/plates/${id}.svg`), resolve(imageFolder, id + ".svg"));
       }
-      const sitemapPaths = ["/", "/recipes/", ...firstRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
+      const sitemapPaths = ["/", "/recipes/", ...publicRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
       writeFileSync(resolve(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapPaths.map(path => `  <url><loc>${origin + path}</loc></url>`).join("\n")}

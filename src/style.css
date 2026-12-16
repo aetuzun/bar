@@ -1480,3 +1480,33 @@ main:focus, main h1:focus { outline: none; }
 .stockrow .status:focus-visible, .site-header nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .info-copy h1 { overflow-wrap: anywhere; }
+
+.app-recipe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 12px; margin-block: 12px; }
+.app-recipe-grid .recipe-preview {
+  margin: 0; min-width: 0; padding: 8px 12px; column-gap: 0;
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "head" "tools";
+  grid-template-rows: auto 1fr auto; align-items: start;
+}
+.app-recipe-grid .recipe-preview > .drink-art { height: clamp(105px, 15vw, 160px); width: 100%; margin-top: 14px; }
+.app-recipe-grid .recipe-preview .recipe-heading { padding: 4px 0 0; align-self: start; }
+.app-recipe-grid .recipe-heading h2 { font-size: clamp(1.16rem, 2.3vw, 1.55rem); overflow-wrap: anywhere; }
+.app-recipe-grid .flavor { line-height: 1.35; }
+.app-recipe-grid .recipe-preview .composition { margin-top: 6px; }
+.app-recipe-grid .recipe-preview .recipe-tools { flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: auto; }
+.app-recipe-grid .recipe-preview > .card-remove > span { transform: rotate(45deg); }
+.footer-links .motion-control { width: 32px; min-height: 32px; padding: 8px; }
+.footer-links .motion-control svg { width: 14px; height: 14px; stroke-width: 1.6; }
+.recipe-note { margin-block: 16px 4px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); line-height: 1.45; }
+.recipe-note h3 { color: var(--ink); margin-bottom: 4px; }
+.recipe-note a { display: inline-block; margin-top: 7px; font-size: .82rem; }
+@media (max-width: 800px) {
+  .app-recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-recipe-grid .recipe-preview .recipe-tools { display: flex; }
+}
+@media (max-width: 500px) {
+  .app-recipe-grid { gap: 8px; }
+  .app-recipe-grid .recipe-preview { padding-inline: 8px; }
+  .app-recipe-grid .recipe-preview .composition { font-size: .76rem; }
+  .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: 0; }
+}

@@ -13,6 +13,8 @@ import {
   families,
   groups,
   recipes,
+  recipeNotes,
+  recipeReferences,
   ingredientKinds, kindGroup, onShoppingList, releaseShopping,
   statuses,
   type Item,
@@ -195,6 +197,7 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
       {["Recipes", "About", "Help", "Privacy", "Terms"].map(label => (
         <a key={label} href={label === "Recipes" ? "./recipes/" : `./${slug(label)}.html`} aria-current={page === slug(label) ? "page" : undefined}>{label}</a>
       ))}
+      <MotionControl />
     </div>}
     <small className="footer-copyright">© 2026 The Home.Bar</small>
   </div></footer>;
@@ -681,6 +684,10 @@ function RecipeSheet({ r, dialog, edit, onClose }: {
           <p>{r.garnish}</p>
         </div>
       </section>
+      {(recipeNotes[r.id] || recipeReferences[r.id]) && <aside className="recipe-note">
+        {recipeNotes[r.id] && <><h3>At the bar</h3><p>{recipeNotes[r.id]}</p></>}
+        {recipeReferences[r.id] && <a href={recipeReferences[r.id]}>IBA reference</a>}
+      </aside>}
         </div>
       </dialog>;
 }
@@ -776,7 +783,6 @@ function Recipes({
     <>
       <div className="pagehead motion-head">
         <h1>Recipes</h1>
-        <MotionControl />
       </div>
       <div className="filter-bar">
       <div className="filters">
@@ -809,7 +815,8 @@ function Recipes({
           ))}
         </AddPicker>
       </div>
-      <CardList order={filter === "Saved" ? state.favorites : state.recipeOrder} visible={list.map(r => r.id)}
+      <div className="app-recipe-grid">
+      <CardList grid order={filter === "Saved" ? state.favorites : state.recipeOrder} visible={list.map(r => r.id)}
         save={ids => filter === "Saved" ? update({ ...state, favorites: ids }) : setOrder(ids)}>
         {list.map(r => <RecipeEntry key={r.id} r={r} state={state} toggle={toggle} shop={shop}
           edit={r.id.startsWith("custom-") ? () => setEditing(r) : undefined}
@@ -817,6 +824,7 @@ function Recipes({
             : update({ ...state, favorites: [...state.favorites, r.id] }, "cocktail_saved")}
           remove={() => remove(r, filter === "Saved" ? "favorites" : "recipeOrder")} />)}
       </CardList>
+      </div>
       {!list.length && <EmptySuggestions
         prompt={filter === "Saved"
           ? recipeSuggestions.length ? "Tap a heart to save a cocktail" : "Add a cocktail, then tap its heart to save it."
@@ -995,7 +1003,6 @@ function Menu({
     <>
       <div className="pagehead motion-head">
         <h1>Menu</h1>
-        <MotionControl />
       </div>
       <div className="filter-bar">
         {filters || <div className="filters"><button aria-pressed="true">All</button></div>}
@@ -1342,7 +1349,6 @@ function AboutGallery() {
   };
 
   return <section className="about-gallery" aria-label="Cocktail gallery">
-    <div className="about-motion"><MotionControl /></div>
     <div className="about-gallery-window" {...scrolling}>
       <div className="about-gallery-track">
         {[false, true].map(copy => <div className="about-gallery-run" key={String(copy)} aria-hidden={copy || undefined}>
