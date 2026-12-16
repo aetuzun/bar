@@ -1,6 +1,5 @@
 import "./public.css";
 import {track} from "./analytics";
-import {motionPath} from "./site-controls";
 
 const hash = location.hash;
 const oldBarLink = document.body.dataset.page === "home" &&
@@ -101,8 +100,9 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
 }
 
 const shortcuts = document.querySelector(".entry-pills");
-const allRecipes = shortcuts?.querySelector(".all-recipes");
-if (shortcuts && allRecipes) {
+const shortcutTrack = shortcuts?.querySelector<HTMLElement>(".entry-shortcut-track");
+const allRecipes = shortcuts?.querySelector<HTMLAnchorElement>(".all-recipes");
+if (shortcuts && shortcutTrack) {
   const featuredLinks = (id: string) => {
     const template = document.querySelector<HTMLTemplateElement>(id);
     const links = [...(template?.content.querySelectorAll("a") ?? [])];
@@ -121,10 +121,36 @@ if (shortcuts && allRecipes) {
       if (sessionStorage.getItem("bar-shortcuts") === signature && cocktails[3]) chosen[5] = cocktails[3];
       sessionStorage.setItem("bar-shortcuts", chosen.map(link => link.href).sort().join("|"));
     } catch { /* The random selection still works without storage. */ }
-    shortcuts.querySelectorAll("a:not(.all-recipes)").forEach(link => link.remove());
-    allRecipes.before(...chosen);
+    shortcutTrack.replaceChildren(...chosen);
     shortcuts.classList.add("shortcuts-enter");
   }
+}
+
+const homeSearch = document.querySelector<HTMLFormElement>(".entry-search");
+const homeInput = homeSearch?.querySelector<HTMLInputElement>("input");
+const homeToggle = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-toggle");
+const homeSubmit = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-submit");
+const homeSearchIcon = homeToggle?.querySelector("span");
+if (homeSearch && homeInput && homeToggle && homeSubmit && homeSearchIcon && shortcutTrack && allRecipes) {
+  homeSearch.hidden = false;
+  const setOpen = (open: boolean) => {
+    homeSearch.dataset.open = String(open);
+    homeInput.disabled = !open;
+    homeSubmit.hidden = !open;
+    shortcutTrack.inert = open;
+    allRecipes.inert = open;
+    homeToggle.setAttribute("aria-expanded", String(open));
+    homeToggle.setAttribute("aria-label", open ? "Close search" : "Search recipes");
+    homeSearchIcon.className = open ? "search-close" : "search-icon";
+    (open ? homeInput : homeToggle).focus({preventScroll: true});
+  };
+  homeToggle.addEventListener("click", () => setOpen(homeSearch.dataset.open !== "true"));
+  homeSearch.addEventListener("keydown", event => {
+    if (event.key === "Escape" && homeSearch.dataset.open === "true") {
+      event.preventDefault();
+      setOpen(false);
+    }
+  });
 }
 
 const header = document.querySelector<HTMLElement>(".public-site .site-header");
@@ -135,22 +161,8 @@ if (header) {
 }
 
 const painting = document.querySelector<HTMLElement>(".entry-poster");
-const motion = document.querySelector<HTMLButtonElement>(".poster-motion");
-if (painting && motion) {
-  let paused = false;
-  try { paused = sessionStorage.getItem("bar-motion-paused") === "true"; } catch { /* This page only. */ }
-  const updateMotion = () => {
-    painting.toggleAttribute("data-motion-paused", paused);
-    motion.setAttribute("aria-pressed", String(paused));
-    motion.title = paused ? "Resume animations" : "Pause animations";
-    motion.setAttribute("aria-label", motion.title);
-    motion.querySelector("path")?.setAttribute("d", motionPath(paused));
-  };
-  updateMotion();
-  motion.hidden = false;
-  motion.addEventListener("click", () => {
-    paused = !paused;
-    updateMotion();
-    try { sessionStorage.setItem("bar-motion-paused", String(paused)); } catch { /* This page only. */ }
-  });
+if (painting) {
+  try {
+    painting.toggleAttribute("data-motion-paused", sessionStorage.getItem("bar-motion-paused") === "true");
+  } catch { /* Session storage may be disabled. */ }
 }

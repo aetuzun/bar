@@ -23,7 +23,7 @@ footer.site-foot {
 .site-foot-inner small { font-size: inherit; white-space: nowrap; }
 .site-foot .site-foot-inner nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: inherit; }
 .site-foot .site-foot-inner nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: inherit; text-decoration: none; }
-.site-foot .site-foot-inner nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 1px; }
+.site-foot .site-foot-inner nav a:is(:hover, [aria-current]) { text-decoration: none; font-weight: inherit; }
 .site-foot .site-foot-inner nav a::after { display: none; }
 .site-foot .motion-control {
   display: grid;
@@ -36,8 +36,9 @@ footer.site-foot {
   padding: 0;
   cursor: pointer;
 }
-.site-foot .motion-control[hidden] { display: none; }
-.site-foot .motion-control svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.site-foot .motion-control:is(:hover, :active) { background: transparent; color: inherit; }
+.site-foot .motion-control:focus-visible { border-radius: 0; }
+.site-foot .motion-control svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .site-foot .motion-control[aria-pressed="true"] svg { fill: currentColor; }
 .site-foot .footer-message { width: var(--width); margin: 0 auto; padding-top: 14px; font-size: .875rem; }
 @media (max-width: 540px) {
@@ -63,7 +64,6 @@ footer.site-foot {
 }
 .stock-search-control[data-open="true"] .stock-search { opacity: 1; flex: 1; padding-inline-start: 14px; }
 .stock-search:focus-visible { outline: none; }
-.stock-search-control:focus-within[data-open="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
 .stock-search-control button { flex: 0 0 44px; height: 44px; display: grid; place-items: center; }
 .search-icon, .search-close { position: relative; width: 14px; height: 14px; }
 .search-icon { border: 1.5px solid currentColor; border-radius: 50%; margin: -3px 3px 0 0; }

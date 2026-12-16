@@ -1,8 +1,8 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { families, measure, recipes, recipeArtId, recipeNotes, recipeReferences } from "./src/data";
-import { copyright, footerLinks, motionPath } from "./src/site-controls";
+import { families, measure, recipes, recipeArtId, recipeNotes } from "./src/data";
+import { copyright, footerLinks } from "./src/site-controls";
 
 const origin = "https://thehome.bar";
 const homeUpdated = "2026-12-16";
@@ -99,14 +99,11 @@ function meta(page: Page, root: string) {
   ${schema}`;
 }
 
-function footer(root: string, motion = false) {
+function footer(root: string) {
   return `<footer class="site-foot"><div class="site-foot-inner">
     <small>${copyright}</small>
     <nav aria-label="Site information">
       ${footerLinks.map(([label, path]) => `<a href="${root + path}">${label}</a>`).join("")}
-      ${motion ? `<button class="motion-control poster-motion" type="button" aria-label="Pause animations" title="Pause animations" aria-pressed="false" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${motionPath(false)}"></path></svg>
-      </button>` : ""}
     </nav></div></footer>`;
 }
 
@@ -158,8 +155,8 @@ function landing() {
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
       <section class="entry-poster" aria-label="The Home Bar">
-        <div class="entry-art">
-          <div class="painting" style="--paint: url('./images/negroni-poster.jpg')">
+        <div class="entry-art" style="--paint: url('./images/negroni-poster.jpg')">
+          <div class="painting">
             <img src="./images/negroni-poster.jpg" alt="A painted Negroni with a large ice cube and orange twist" fetchpriority="high" width="1536" height="1024">
             <div class="painting-motion" aria-hidden="true">
               <i class="paint-leaf"></i><i class="paint-peel"></i><i class="paint-ice"></i><i class="paint-glass"></i>
@@ -171,18 +168,25 @@ function landing() {
           <p>Make a drink with what you have.</p>
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
-            <form class="entry-search" action="./recipes/" method="get" role="search">
-              <label class="search-label" for="entry-search">Search cocktails or ingredients</label>
-              <input type="search" id="entry-search" name="q" placeholder="Search" maxlength="80" enterkeyhint="search">
-              <button type="submit" aria-label="Search"><span class="search-icon" aria-hidden="true"></span></button>
-            </form>
-            ${bottles.slice(0, 3).join("")}${cocktails.slice(0, 3).join("")}
-            <a class="all-recipes" href="./recipes/">All recipes</a>
+            <div class="entry-pill-row">
+              <form class="entry-search" data-open="false" action="./recipes/" method="get" role="search" hidden>
+                <button type="button" class="entry-search-toggle" aria-label="Search recipes" aria-controls="entry-search" aria-expanded="false">
+                  <span class="search-icon" aria-hidden="true"></span>
+                </button>
+                <label class="search-label" for="entry-search">Search cocktails or ingredients</label>
+                <input type="search" id="entry-search" name="q" placeholder="Cocktail or ingredient" maxlength="80" enterkeyhint="search" disabled>
+                <button type="submit" class="entry-search-submit" aria-label="Submit search" hidden><span class="search-icon" aria-hidden="true"></span></button>
+              </form>
+              <div class="entry-shortcut-track">
+                ${bottles.slice(0, 3).join("")}${cocktails.slice(0, 3).join("")}
+              </div>
+              <a class="all-recipes" href="./recipes/">All recipes</a>
+            </div>
           </nav>
           <template id="bottle-shortcuts">${bottles.join("")}</template>
           <template id="cocktail-shortcuts">${cocktails.join("")}</template>
         </div>
-        ${footer("./", true)}
+        ${footer("./")}
       </section>
     </main>`;
 }
@@ -239,9 +243,8 @@ function recipePage(entry: Entry) {
         <div class="actions"><a class="primary" href="${root}app.html#recipes">Find drinks for your bar</a></div>
       </section>
     </div>
-    ${recipeNotes[recipe.id] || recipeReferences[recipe.id] ? `<aside class="public-recipe-note" aria-label="Recipe notes">
+    ${recipeNotes[recipe.id] ? `<aside class="public-recipe-note" aria-label="Recipe notes">
       ${recipeNotes[recipe.id] ? `<h2>At the bar</h2><p>${escape(recipeNotes[recipe.id])}</p>` : ""}
-      ${recipeReferences[recipe.id] ? `<a href="${recipeReferences[recipe.id]}">IBA reference</a>` : ""}
     </aside>` : ""}
     </article>
     <section class="section"><h2>More cocktails</h2><ul class="related">${publicRecipes.filter(other => other !== entry).slice(0, 5)
@@ -295,8 +298,7 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
           </form>
         </div>
         <p class="catalog-empty" role="status" hidden>No cocktails match.</p>
-        ${cards(publicRecipes, "../")}
-        <p class="catalog-source">House proportions and instructions. IBA references appear on selected classics.</p>`, "../"), "../");
+        ${cards(publicRecipes, "../")}`, "../"), "../");
       for (const entry of publicRecipes) {
         const {page, content} = recipePage(entry);
         write(page, content, "../../");

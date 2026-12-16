@@ -14,7 +14,6 @@ import {
   groups,
   recipes,
   recipeNotes,
-  recipeReferences,
   ingredientKinds, kindGroup, onShoppingList, releaseShopping,
   statuses,
   type Item,
@@ -173,7 +172,26 @@ function MotionControl() {
 }
 
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
-  return <footer className="site-foot">
+  const footer = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = footer.current;
+    const app = element?.parentElement;
+    if (!element || app?.id !== "root" || guest) return;
+    const updateHeight = () => app.style.setProperty("--site-footer-height", element.offsetHeight + "px");
+    const resize = new ResizeObserver(updateHeight);
+    const visibility = new IntersectionObserver(([entry]) => {
+      element.toggleAttribute("data-near-viewport", entry.isIntersecting);
+    }, { rootMargin: "0px 0px 52px" });
+    updateHeight();
+    resize.observe(element);
+    visibility.observe(element);
+    return () => {
+      resize.disconnect();
+      visibility.disconnect();
+      app.style.removeProperty("--site-footer-height");
+    };
+  }, [guest]);
+  return <footer ref={footer} className="site-foot">
     {message.trim() && message !== defaultFooter && <p className="footer-message">{message}</p>}
     <div className="site-foot-inner">
       <small>{copyright}</small>
@@ -668,9 +686,8 @@ function RecipeSheet({ r, dialog, edit, onClose }: {
           <p>{r.garnish}</p>
         </div>
       </section>
-      {(recipeNotes[r.id] || recipeReferences[r.id]) && <aside className="recipe-note">
+      {recipeNotes[r.id] && <aside className="recipe-note">
         {recipeNotes[r.id] && <><h3>At the bar</h3><p>{recipeNotes[r.id]}</p></>}
-        {recipeReferences[r.id] && <a href={recipeReferences[r.id]}>IBA reference</a>}
       </aside>}
         </div>
       </dialog>;

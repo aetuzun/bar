@@ -965,16 +965,6 @@ export const recipeNotes: Record<string, string> = {
   "mai-tai": "Orgeat brings the almond flavor and sweetness. Check its label if you are serving someone with a nut allergy.",
   "irish-coffee": "Lightly whip the cream so it still pours, then float it over a spoon. Drink the warm coffee through the cool cream.",
 };
-export const recipeReferences: Record<string, string> = {
-  negroni: "https://iba-world.com/iba-cocktail/negroni/",
-  martini: "https://iba-world.com/iba-cocktail/dry-martini/",
-  "old-fashioned": "https://iba-world.com/iba-cocktail/old-fashioned/",
-  margarita: "https://iba-world.com/iba-cocktail/margarita/",
-  bramble: "https://iba-world.com/iba-cocktail/bramble/",
-  sazerac: "https://iba-world.com/iba-cocktail/sazerac/",
-  "mai-tai": "https://iba-world.com/iba-cocktail/mai-tai/",
-  "bloody-mary": "https://iba-world.com/iba-cocktail/bloody-mary/",
-};
 export const ingredientKinds = [...new Set([...seed.map(i => i.kind), ...Object.keys(extraKinds),
   ...recipes.flatMap(r => r.ingredients.map(([kind]) => kind))])].sort();
 export const kindGroup = (kind: string): Group =>

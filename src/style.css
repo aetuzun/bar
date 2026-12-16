@@ -1229,6 +1229,10 @@ main:has(> .publish) { padding-bottom: 8px; }
   font-weight: 650;
 }
 .filter-add > span { width: 19px; flex: none; }
+#root:has(.filter-add) > main { padding-bottom: 72px; }
+#root:has(> .site-foot[data-near-viewport]) .filter-add {
+  inset-block-end: max(20px, calc(var(--site-footer-height, 51px) + 12px));
+}
 .picker-create {
   min-height: 44px;
   width: 100%;
@@ -1371,7 +1375,6 @@ main:focus, main h1:focus { outline: none; }
 [data-paused] .loop-run[aria-hidden=true], [data-paused] .about-gallery-run[aria-hidden=true] { display: none; }
 @media (prefers-reduced-motion: reduce) { .motion-control, .about-motion { display: none; } }
 @media (max-width: 500px) {
-  #root:has(.filter-add) > .site-foot { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .entry-sheet .custom-ingredient { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
   .custom-ingredient select:first-child { grid-column: 1 / -1; }
 }
