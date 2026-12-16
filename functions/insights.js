@@ -55,7 +55,7 @@ export async function onRequestGet({request,env}) {
       FROM home_bar_events WHERE timestamp >= toStartOfDay(NOW()) - INTERVAL '${days-1}' DAY
       GROUP BY day, event ORDER BY day FORMAT JSON`;
     const result=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/analytics_engine/sql`,{
-      method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),
+      method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
       headers:{Authorization:`Bearer ${token}`,"Content-Type":"text/plain"},body:query,
     });
     if(!result.ok) return reply("<p>Counts are unavailable. Check the analytics token and try again.</p>",502);
@@ -81,7 +81,7 @@ async function authorize(token,team,aud) {
     if(alg!=="RS256" || typeof kid!=="string" || payload.iss!==team || typeof payload.email!=="string" ||
        !Array.isArray(payload.aud) || !payload.aud.includes(aud) || !Number.isFinite(payload.exp) ||
        payload.exp<=now || (payload.nbf!==undefined && (!Number.isFinite(payload.nbf)||payload.nbf>now))) return false;
-    const result=await fetch(`${team}/cdn-cgi/access/certs`,{redirect:"error",signal:AbortSignal.timeout(5000)});
+    const result=await fetch(`${team}/cdn-cgi/access/certs`,{redirect:"manual",signal:AbortSignal.timeout(5000)});
     if(!result.ok) return false;
     const {keys}=await result.json();
     const jwk=keys.find(key=>key.kid===kid && key.kty==="RSA");
