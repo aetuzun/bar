@@ -1,0 +1,115 @@
+footer.site-foot {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: none;
+  box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.site-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+  width: var(--width);
+  min-height: 51px;
+  margin-inline: auto;
+  font-size: .8125rem;
+}
+.site-foot-inner small { font-size: inherit; white-space: nowrap; }
+.site-foot .site-foot-inner nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: inherit; }
+.site-foot .site-foot-inner nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: inherit; text-decoration: none; }
+.site-foot .site-foot-inner nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 1px; }
+.site-foot .site-foot-inner nav a::after { display: none; }
+.site-foot .motion-control {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.site-foot .motion-control[hidden] { display: none; }
+.site-foot .motion-control svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.site-foot .motion-control[aria-pressed="true"] svg { fill: currentColor; }
+.site-foot .footer-message { width: var(--width); margin: 0 auto; padding-top: 14px; font-size: .875rem; }
+@media (max-width: 540px) {
+  .site-foot-inner { font-size: .75rem; }
+  .site-foot .site-foot-inner nav { gap: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-foot .motion-control { display: none; }
+}
+
+.stock-search-control {
+  display: flex; position: absolute; z-index: 1; inset: 0 0 auto auto;
+  align-items: center; width: 44px; height: 44px;
+  border-radius: var(--pill-radius); background: var(--paper);
+  transition: width var(--control-motion), background-color var(--control-motion);
+}
+.stock-search-control[data-open="true"] {
+  width: min(100%, 296px); background: var(--card); box-shadow: inset 0 0 0 1px var(--line);
+}
+.stock-search {
+  width: 0; min-width: 0; opacity: 0; border: 0; background: transparent; color: inherit;
+  padding: 0; height: 100%; font: inherit;
+}
+.stock-search-control[data-open="true"] .stock-search { opacity: 1; flex: 1; padding-inline-start: 14px; }
+.stock-search:focus-visible { outline: none; }
+.stock-search-control:focus-within[data-open="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
+.stock-search-control button { flex: 0 0 44px; height: 44px; display: grid; place-items: center; }
+.search-icon, .search-close { position: relative; width: 14px; height: 14px; }
+.search-icon { border: 1.5px solid currentColor; border-radius: 50%; margin: -3px 3px 0 0; }
+.search-icon::after { content: ""; position: absolute; top: 10px; left: 9px; width: 7px; height: 1.5px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
+.search-close::before, .search-close::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.search-close::after { transform: rotate(-45deg); }
+@media (max-width: 650px) {
+  .stock-search-control[data-open="true"] { width: 100%; }
+  .stock-filter-bar:has(.stock-search-control[data-open="true"]) .filters { visibility: hidden; }
+}
+
+.brand-letters {
+  display: flex;
+  align-items: baseline;
+  /* Match the desktop letter metrics around the square on every platform. */
+  font-family: Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.brand-fold {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition: grid-template-columns 340ms cubic-bezier(.22,.72,.18,1), opacity 210ms ease 70ms;
+}
+.brand-letters > .brand-fold:first-of-type { margin-inline-start: .04em; }
+.brand-fold > span { min-width: 0; overflow: hidden; }
+/* Keep room for letter ink beyond the advance width before the wordmark folds. */
+.brand-fold > span::after { content: ""; display: inline-block; width: .09em; }
+.brand-dot {
+  flex: none;
+  inline-size: .135em;
+  block-size: .135em;
+  background: currentColor;
+  transform: translateY(-.29em);
+  /* Account for the letters' side bearings to balance the visible gaps. */
+  margin-inline: .085em .10em;
+  transition: margin 340ms cubic-bezier(.22,.72,.18,1);
+}
+:is(.site-header, .bar-intro)[data-compact="true"] .brand-fold {
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition-delay: 0ms;
+}
+:is(.site-header, .bar-intro)[data-compact="true"] .brand-dot { margin-inline: .115em .07em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-fold, .brand-dot { transition: none; }
+}

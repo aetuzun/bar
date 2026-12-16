@@ -32,6 +32,7 @@ import {
 } from "./store";
 import { Glass, Illustration } from "./Art";
 import { Backup, downloadData } from "./Backup";
+import { copyright, footerLinks, motionPath } from "./site-controls";
 import "./style.css";
 
 try {
@@ -161,46 +162,29 @@ function ThanksgivingToast() {
 function MotionControl() {
   const [paused, setPaused] = useState(() => document.documentElement.hasAttribute("data-paused"));
   const label = paused ? "Resume animations" : "Pause animations";
-  return <button type="button" className="motion-control" aria-label={label} title={label} onClick={() => {
+  return <button type="button" className="motion-control" aria-label={label} title={label} aria-pressed={paused} onClick={() => {
     document.documentElement.toggleAttribute("data-paused", !paused);
     setPaused(!paused);
     try { sessionStorage.setItem("bar-motion-paused", String(!paused)); } catch { /* This page only. */ }
     window.dispatchEvent(new Event("bar-motion-change"));
   }}><svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={paused ? "M8 5v14l11-7Z" : "M9 5v14m6-14v14"} />
+    <path d={motionPath(paused)} />
   </svg></button>;
 }
 
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
-  const footer = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const original = theme?.content;
-    const observer = new IntersectionObserver(([entry]) => {
-      document.documentElement.classList.toggle("footer-visible", entry.isIntersecting);
-      if (theme && original) theme.content = entry.isIntersecting ? getComputedStyle(entry.target).backgroundColor : original;
-    });
-    if (footer.current) observer.observe(footer.current);
-    return () => {
-      observer.disconnect();
-      document.documentElement.classList.remove("footer-visible");
-      if (theme && original) theme.content = original;
-    };
-  }, []);
-  return <footer ref={footer}><div className="foot-inner">
-    <div className="footer-signoff">
-      {message.trim() && message !== defaultFooter && <span>{message}</span>}
-      <a className="brand footer-wordmark" data-compact="true" href="./#bar"><Wordmark /><span className="visually-hidden">The Home Bar</span></a>
-      <p className="footer-purpose">Track your bottles, mix cocktails, and share a menu.</p>
+  return <footer className="site-foot">
+    {message.trim() && message !== defaultFooter && <p className="footer-message">{message}</p>}
+    <div className="site-foot-inner">
+      <small>{copyright}</small>
+      {!guest && <nav aria-label="Site information">
+        {footerLinks.map(([label, path, id]) => (
+          <a key={id} href={"./" + path} aria-current={page === id ? "page" : undefined}>{label}</a>
+        ))}
+        <MotionControl />
+      </nav>}
     </div>
-    {!guest && <div className="footer-links" role="navigation" aria-label="Site information">
-      {["Recipes", "About", "FAQ", "Privacy", "Terms"].map(label => (
-        <a key={label} href={label === "Recipes" ? "./recipes/" : label === "FAQ" ? "./help.html" : `./${slug(label)}.html`} aria-current={page === (label === "FAQ" ? "help" : slug(label)) ? "page" : undefined}>{label}</a>
-      ))}
-      <MotionControl />
-    </div>}
-    <small className="footer-copyright">© 2026 The Home.Bar</small>
-  </div></footer>;
+  </footer>;
 }
 function dismissOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
   const dialog = event.currentTarget;

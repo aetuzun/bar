@@ -1,7 +1,8 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { measure, recipes, recipeArtId, recipeNotes, recipeReferences } from "./src/data";
+import { families, measure, recipes, recipeArtId, recipeNotes, recipeReferences } from "./src/data";
+import { copyright, footerLinks, motionPath } from "./src/site-controls";
 
 const origin = "https://thehome.bar";
 const homeUpdated = "2026-12-16";
@@ -47,7 +48,7 @@ const home: Page = {
   title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
   description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 60 cocktail recipes, and share a guest menu by link or QR code.",
   path: "/",
-  image: "/images/spritz-poster-room.jpg",
+  image: "/images/negroni-poster.jpg",
   schema: {
     "@context": "https://schema.org",
     "@graph": [
@@ -98,23 +99,29 @@ function meta(page: Page, root: string) {
   ${schema}`;
 }
 
-function shell(content: string, root: string, recipePage: boolean) {
-  return `<a class="skip-link" href="#main-content">Skip to content</a>
-  <header>
-    <a class="brand" href="${root}" aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</a>
-    <nav aria-label="Primary">
-      <a href="${root}recipes/"${recipePage ? ' aria-current="true"' : ""}>Recipes</a>
-      <a href="${root}app.html#bar">Open your bar</a>
-    </nav>
-  </header>
-  <main id="main-content">${content}</main>
-  <footer>
-    <a class="brand" href="${root}" aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</a>
+function footer(root: string, motion = false) {
+  return `<footer class="site-foot"><div class="site-foot-inner">
+    <small>${copyright}</small>
     <nav aria-label="Site information">
-      <a href="${root}about.html">About</a><a href="${root}help.html">FAQ</a>
-      <a href="${root}privacy.html">Privacy</a><a href="${root}terms.html">Terms</a>
+      ${footerLinks.map(([label, path]) => `<a href="${root + path}">${label}</a>`).join("")}
+      ${motion ? `<button class="motion-control poster-motion" type="button" aria-label="Pause animations" title="Pause animations" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${motionPath(false)}"></path></svg>
+      </button>` : ""}
+    </nav></div></footer>`;
+}
+
+function shell(content: string, root: string) {
+  return `<a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="${root}" aria-label="The Home Bar">
+      <span class="brand-letters" aria-hidden="true">T<span class="brand-fold"><span>he&nbsp;</span></span>H<span class="brand-fold"><span>ome</span></span><span class="brand-dot"></span>B<span class="brand-fold"><span>ar</span></span></span>
+    </a>
+    <nav aria-label="Primary">
+      <a class="entry-open" href="${root}app.html#bar">Go to your home bar</a>
     </nav>
-  </footer>`;
+  </div></header>
+  <main id="main-content">${content}</main>
+  ${footer(root)}`;
 }
 
 function artwork(entry: Entry, root: string, lazy = false) {
@@ -123,11 +130,21 @@ function artwork(entry: Entry, root: string, lazy = false) {
     alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"${lazy ? ' loading="lazy"' : ""}></div>`;
 }
 
+const bottleShortcuts = [
+  ["Campari", "Campari"], ["Aperol", "Aperol"], ["Bombay Sapphire", "Gin"],
+  ["Cointreau", "Orange liqueur"], ["Four Roses", "Bourbon"], ["Bacardí", "White rum"],
+  ["Espolòn", "Tequila"], ["Tito’s", "Vodka"],
+  ["Martini Rosso", "Sweet vermouth"], ["Noilly Prat", "Dry vermouth"],
+] as const;
+
 function cards(entries: Entry[], root: string) {
   return `<div class="catalog-grid">${entries.map(entry => {
-    const ingredients = entry.recipe.ingredients.map(([kind]) => kind).join(" · ");
-    return `<article class="catalog-card" data-cocktail="${escape(entry.recipe.name + " " + ingredients)}">
-      <a class="recipe-open" href="${root}recipes/${entry.slug}/">
+    const kinds = entry.recipe.ingredients.map(([kind]) => kind);
+    const ingredients = kinds.join(" · ");
+    const aliases = bottleShortcuts.filter(([, kind]) => kinds.includes(kind)).map(([name]) => name);
+    return `<article class="catalog-card" data-family="${escape(families[entry.id] ?? "")}"
+      data-cocktail="${escape([entry.recipe.name, ingredients, ...aliases].join(" "))}">
+      <a class="recipe-open" href="${root}recipes/${entry.slug}/" aria-label="View ${escape(entry.recipe.name)} recipe">
         ${artwork(entry, root, true)}<div class="catalog-copy"><h2>${escape(entry.recipe.name)}</h2>
         <p>${escape(entry.recipe.style)}</p><small>${escape(ingredients)}</small></div>
       </a>
@@ -136,43 +153,37 @@ function cards(entries: Entry[], root: string) {
 }
 
 function landing() {
+  const bottles = bottleShortcuts.map(([name]) => `<a href="./recipes/?q=${encodeURIComponent(name)}">${escape(name)}</a>`);
+  const cocktails = publicRecipes.map(({recipe, slug}) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`);
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
       <section class="entry-poster" aria-label="The Home Bar">
         <div class="entry-art">
-          <div class="painting" style="--paint: url('./images/spritz-poster-room.jpg')">
-            <img src="./images/spritz-poster-room.jpg" alt="A painted grapefruit spritz amid coral and green brushstrokes" fetchpriority="high" width="1536" height="1024">
+          <div class="painting" style="--paint: url('./images/negroni-poster.jpg')">
+            <img src="./images/negroni-poster.jpg" alt="A painted Negroni with a large ice cube and orange twist" fetchpriority="high" width="1536" height="1024">
             <div class="painting-motion" aria-hidden="true">
               <i class="paint-leaf"></i><i class="paint-peel"></i><i class="paint-ice"></i><i class="paint-glass"></i>
-              <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
             </div>
           </div>
         </div>
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
           <p>Make a drink with what you have.</p>
-          <div class="entry-actions">
-            <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+          <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+          <nav class="entry-pills" aria-label="Recipe shortcuts">
             <form class="entry-search" action="./recipes/" method="get" role="search">
               <label class="search-label" for="entry-search">Search cocktails or ingredients</label>
-              <input type="search" id="entry-search" name="q" placeholder="Cocktail or ingredient" maxlength="80">
-              <button type="submit">Search</button>
+              <input type="search" id="entry-search" name="q" placeholder="Search" maxlength="80" enterkeyhint="search">
+              <button type="submit" aria-label="Search"><span class="search-icon" aria-hidden="true"></span></button>
             </form>
-          </div>
-          <nav class="entry-pills" aria-label="Recipe shortcuts">
-            <a href="./recipes/?q=gin">Gin</a>
-            <a href="./recipes/?q=lime">Lime</a>
-            <a href="./recipes/negroni/">Negroni</a>
-            <a href="./recipes/margarita/">Margarita</a>
+            ${bottles.slice(0, 3).join("")}${cocktails.slice(0, 3).join("")}
+            <a class="all-recipes" href="./recipes/">All recipes</a>
           </nav>
+          <template id="bottle-shortcuts">${bottles.join("")}</template>
+          <template id="cocktail-shortcuts">${cocktails.join("")}</template>
         </div>
+        ${footer("./", true)}
       </section>
-      <footer class="entry-links">
-        <div class="entry-footer-inner">
-          <small>© 2026 The Home Bar</small>
-          <nav aria-label="Site information"><a href="./about.html">About</a><a href="./help.html">FAQ</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><button class="poster-motion" type="button" aria-label="Pause artwork" title="Pause artwork" hidden>Ⅱ</button></nav>
-        </div>
-      </footer>
     </main>`;
 }
 
@@ -234,7 +245,7 @@ function recipePage(entry: Entry) {
     </aside>` : ""}
     </article>
     <section class="section"><h2>More cocktails</h2><ul class="related">${publicRecipes.filter(other => other !== entry).slice(0, 5)
-      .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root, true),
+      .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root),
   };
 }
 
@@ -270,11 +281,22 @@ ${meta(page, root)}
 ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
 </head><body class="public-site">${content}</body></html>`);
       };
-      write(recipeIndex, shell(`<div class="title-group"><h1>Cocktail recipes</h1><form class="catalog-find" role="search" hidden><label for="catalog-search">Find a cocktail</label><input type="search" id="catalog-search" placeholder="Name or ingredient" autocomplete="off"></form></div>
+      write(recipeIndex, shell(`<div class="catalog-head"><h1>Recipes</h1></div>
+        <div class="catalog-toolbar stock-filter-bar" hidden>
+          <div class="catalog-filters" role="group" aria-label="Cocktail families">
+            ${["All", ...new Set(Object.values(families))].map(family =>
+              `<button type="button" data-family="${escape(family)}" aria-pressed="${family === "All"}">${escape(family)}</button>`).join("")}
+          </div>
+          <form class="stock-search-control" data-open="false" role="search">
+            <input type="search" class="stock-search" id="catalog-search" aria-label="Search recipes" aria-hidden="true" tabindex="-1" placeholder="Name or ingredient" maxlength="80" autocomplete="off" enterkeyhint="search">
+            <button type="button" aria-label="Search recipes" aria-controls="catalog-search" aria-expanded="false">
+              <span class="search-icon" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
         <p class="catalog-empty" role="status" hidden>No cocktails match.</p>
         ${cards(publicRecipes, "../")}
-        <p class="catalog-source">House proportions and instructions. IBA references appear on selected classics.</p>
-        <dialog class="catalog-sheet" aria-label="Cocktail recipe"><button class="catalog-close" type="button" aria-label="Close recipe">×</button><div class="catalog-sheet-body"></div><a class="catalog-permalink" href="">Open recipe page</a></dialog>`, "../", true), "../");
+        <p class="catalog-source">House proportions and instructions. IBA references appear on selected classics.</p>`, "../"), "../");
       for (const entry of publicRecipes) {
         const {page, content} = recipePage(entry);
         write(page, content, "../../");
