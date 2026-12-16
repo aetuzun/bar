@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { measure, recipes, recipeArtId, recipeNotes, recipeReferences } from "./src/data";
 
 const origin = "https://thehome.bar";
+const homeUpdated = "2026-12-16";
 const firstRecipes = [
   { id: "negroni", slug: "negroni", glass: "Rocks glass", style: "Stirred", minutes: 4,
     description: "Make an equal-parts Negroni with gin, Campari, and sweet vermouth, served over ice with an orange twist.",
@@ -50,7 +51,7 @@ const home: Page = {
   schema: {
     "@context": "https://schema.org",
     "@graph": [
-      {"@type": "WebSite", name: "The Home Bar", url: origin + "/"},
+      {"@type": "WebSite", name: "The Home Bar", url: origin + "/", dateModified: homeUpdated},
       {"@type": "WebApplication", name: "The Home Bar", url: origin + "/app",
         applicationCategory: "LifestyleApplication", operatingSystem: "Any",
         description: "Find cocktails from the bottles you have, track your bar, and share a guest menu.",
@@ -180,6 +181,8 @@ function landing() {
           </form>
           <nav class="recipe-pills" aria-label="Popular cocktail recipes">${firstRecipes.map(entry =>
             `<a href="./recipes/${entry.slug}/">${escape(entry.recipe.name)}</a>`).join("")}</nav>
+          <p>Compare our house recipes with the International Bartenders Association’s
+            <a href="${recipeReferences.negroni}">Negroni</a> and <a href="${recipeReferences.martini}">Dry Martini</a>.</p>
         </section>
       </div>
     </main>`;
@@ -295,7 +298,7 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
       const sitemapPaths = ["/", "/recipes/", ...publicRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
       writeFileSync(resolve(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapPaths.map(path => `  <url><loc>${origin + path}</loc></url>`).join("\n")}
+${sitemapPaths.map(path => `  <url><loc>${origin + path}</loc>${path === "/" ? `<lastmod>${homeUpdated}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `);
     },
