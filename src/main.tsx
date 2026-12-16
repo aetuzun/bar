@@ -1,3 +1,4 @@
+import { analyticsDisabled, privacySignal, setAnalyticsDisabled, track, type SavedEvent } from "./analytics";
 import { Dropdown, readGroups } from "./Dropdown";
 import { CardList, SortCard } from "./CardOrder";
 import { QRCodeSVG } from "qrcode.react";
@@ -334,7 +335,7 @@ function Bar({
 }: {
   showExample: boolean;
   state: BarState;
-  update: (state: BarState) => void;
+  update: (state: BarState, event?: SavedEvent) => void;
 }) {
   const [edit, setEdit] = useState<Item | null>(null);
   const [filter, setFilter] = useState("All");
@@ -525,7 +526,7 @@ function Bar({
               items: state.items.some((i) => i.id === item.id)
                 ? state.items.map((i) => (i.id === item.id ? item : i))
                 : [...state.items, item],
-            });
+            }, state.items.some(i => i.id === item.id) ? undefined : "bottle_added");
             setEdit(null);
           }}
         />
@@ -731,7 +732,7 @@ function Recipes({
   toggle, shop, setOrder, update, remove,
 }: {
   state: BarState;
-  update: (state: BarState) => void;
+  update: (state: BarState, event?: SavedEvent) => void;
   remove: (recipe: Recipe, collection: "recipeOrder" | "favorites") => void;
   setOrder: (ids: string[]) => void;
   shop: (recipeId: string, kinds: string[], remove: boolean) => void;
@@ -805,7 +806,7 @@ function Recipes({
         {list.map(r => <RecipeEntry key={r.id} r={r} state={state} toggle={toggle} shop={shop}
           edit={r.id.startsWith("custom-") ? () => setEditing(r) : undefined}
           favorite={() => state.favorites.includes(r.id) ? remove(r, "favorites")
-            : update({ ...state, favorites: [...state.favorites, r.id] })}
+            : update({ ...state, favorites: [...state.favorites, r.id] }, "cocktail_saved")}
           remove={() => remove(r, filter === "Saved" ? "favorites" : "recipeOrder")} />)}
       </CardList>
       {!list.length && <EmptySuggestions
@@ -819,7 +820,8 @@ function Recipes({
         save={recipe => {
           update({ ...state, customRecipes: editing === "new" ? [...state.customRecipes, recipe] :
             state.customRecipes.map(item => item.id === recipe.id ? recipe : item),
-            recipeOrder: state.recipeOrder.includes(recipe.id) ? state.recipeOrder : [...state.recipeOrder, recipe.id] });
+            recipeOrder: state.recipeOrder.includes(recipe.id) ? state.recipeOrder : [...state.recipeOrder, recipe.id] },
+            editing === "new" ? "custom_cocktail_created" : undefined);
           setFilter("All");
           setEditing(null);
         }} />}
@@ -939,7 +941,7 @@ function Menu({
   toggle, remove, loadDraft, removeSaved,
 }: {
   state: BarState;
-  update: (s: BarState) => void;
+  update: (s: BarState, event?: SavedEvent) => void;
   toggle: (id: string) => void;
   remove: (id: string, name: string) => void;
   loadDraft: (state: BarState) => void;
@@ -1058,7 +1060,7 @@ function Menu({
             const name = savedName.trim();
             if (!name) return;
             const { draft, title, footer, scene } = state;
-            update({ ...state, savedMenus: [...state.savedMenus, { id: crypto.randomUUID(), name, draft, title, footer, scene, savedByUser: true }] });
+            update({ ...state, savedMenus: [...state.savedMenus, { id: crypto.randomUUID(), name, draft, title, footer, scene, savedByUser: true }] }, "menu_saved");
             setSavedName("");
           }}>
             <label className="visually-hidden" htmlFor="saved-menu-name">Menu collection name</label>
@@ -1096,11 +1098,11 @@ function Menu({
             data-complete={published}
             disabled={tooLarge || unavailable || !state.draft.length}
             onClick={() => {
-              if (unavailable || !state.draft.length) return;
+              if (published || unavailable || !state.draft.length) return;
               update({
                 ...state,
                 published: snapshot,
-              });
+              }, "menu_published");
               setNotice("Guest menu published.");
             }}
           >
@@ -1139,6 +1141,7 @@ function Manager({ route }: { route: string }) {
   function restore(next: BarState) {
     try {
       bar.save(next, true);
+      track("backup_restored");
       return true;
     } catch {
       return false;
@@ -1154,10 +1157,11 @@ function Manager({ route }: { route: string }) {
     const timer = window.setTimeout(() => setRemoval(null), 5000);
     return () => clearTimeout(timer);
   }, [removal]);
-  function update(next: BarState) {
+  function update(next: BarState, event?: SavedEvent) {
     setState(next);
     try {
       bar.save(next);
+      if (event) track(event);
       setError("");
     } catch {
       setError(current => current || "Changes could not be saved. Download a backup before leaving or reloading.");
@@ -1346,6 +1350,11 @@ function AboutGallery() {
 function App() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
+    if (hash === "#guest" || (hash.startsWith("#guest/") && hash.length <= 64000 && guestMenu(hash).ids.length > 0)) {
+      track("guest_menu_opened");
+    }
+  }, [hash]);
+  useEffect(() => {
     const onFocus = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || !target.matches(":focus-visible") ||
@@ -1424,6 +1433,24 @@ class Recovery extends Component<{ children: React.ReactNode }> {
     </main>;
   }
 }
+function AnalyticsPreference() {
+  const [disabled, setDisabled] = useState(analyticsDisabled);
+  const [failed, setFailed] = useState(false);
+  if (privacySignal()) return <p>Your browser’s privacy signal has turned off usage counts.</p>;
+  return <>
+    <label><input type="checkbox" checked={disabled} onChange={event => {
+      try {
+        setAnalyticsDisabled(event.target.checked);
+        setDisabled(event.target.checked);
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
+    }} /> Turn off usage counts in this browser</label>
+    {failed && <p role="status">Your browser could not save the preference.</p>}
+  </>;
+}
+track("visit");
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(<Recovery><App /></Recovery>);
@@ -1431,6 +1458,8 @@ if (root) {
   const header = document.getElementById("info-header");
   const footer = document.getElementById("info-footer");
   const gallery = document.getElementById("about-gallery");
+  const analyticsPreference = document.getElementById("analytics-preference");
+  if (analyticsPreference) createRoot(analyticsPreference).render(<AnalyticsPreference />);
   if (header && footer) {
     createRoot(header).render(<Header route="" appPath="./" />);
     createRoot(footer).render(<Footer page={document.body.dataset.page} />);
