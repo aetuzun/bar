@@ -46,7 +46,7 @@ const home: Page = {
   title: "The Home Bar | Cocktail recipes and a bar you can build",
   description: "Find cocktails you can make with the bottles you have. Browse classic recipes, build your home bar, and share a menu with guests.",
   path: "/",
-  image: "/images/cocktails/negroni.svg",
+  image: "/images/spritz-poster.jpg",
 };
 const recipeIndex: Page = {
   title: "Classic Cocktail Recipes | The Home Bar",
@@ -118,13 +118,13 @@ function cards(entries: Entry[], root: string) {
 function landing() {
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
-      <div class="entry-art"><img src="./images/landing-study.jpg" alt="Oil study of a Negroni in evening light" width="1774" height="887" fetchpriority="high"></div>
+      <div class="entry-art"><img src="./images/spritz-poster.jpg" alt="A painted grapefruit spritz amid sweeping green and coral brushstrokes" fetchpriority="high"></div>
       <div class="entry-copy">
         <div class="entry-heading">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
-          <a class="entry-open" href="./app.html#bar">Open your bar</a>
         </div>
         <p>Make a drink with what you have.</p>
+        <a class="entry-open" href="./app.html#bar">Open your bar</a>
       </div>
       <footer class="entry-links">
         <a href="./recipes/">Cocktail recipes</a>
