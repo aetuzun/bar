@@ -68,6 +68,9 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
     history.replaceState(history.state, "", location.pathname + (queryString ? "?" + queryString : "") + location.hash);
   };
 
+  searchButton.addEventListener("pointerdown", event => {
+    if (searchForm.dataset.open === "true") event.preventDefault();
+  });
   searchButton.addEventListener("click", () => {
     const open = searchForm.dataset.open === "true";
     if (open) {
