@@ -47,7 +47,7 @@ const home: Page = {
   title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
   description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 60 cocktail recipes, and share a guest menu by link or QR code.",
   path: "/",
-  image: "/images/living-spritz.jpg",
+  image: "/images/spritz-poster-room.jpg",
   schema: {
     "@context": "https://schema.org",
     "@graph": [
@@ -140,8 +140,8 @@ function landing() {
     <main class="entry-page" id="main-content">
       <section class="entry-poster" aria-label="The Home Bar">
         <div class="entry-art">
-          <div class="painting" style="--paint: url('./images/living-spritz.jpg')">
-            <img src="./images/living-spritz.jpg" alt="A painted grapefruit spritz amid coral and green brushstrokes" fetchpriority="high" width="1536" height="1024">
+          <div class="painting" style="--paint: url('./images/spritz-poster-room.jpg')">
+            <img src="./images/spritz-poster-room.jpg" alt="A painted grapefruit spritz amid coral and green brushstrokes" fetchpriority="high" width="1536" height="1024">
             <div class="painting-motion" aria-hidden="true">
               <i class="paint-leaf"></i><i class="paint-peel"></i><i class="paint-ice"></i><i class="paint-glass"></i>
               <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
@@ -151,40 +151,28 @@ function landing() {
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
           <p>Make a drink with what you have.</p>
-          <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
-          <nav class="entry-pills" aria-label="Explore The Home Bar">
-            <a href="./recipes/">Cocktail recipes</a><a href="#how-it-works">How it works</a>
+          <div class="entry-actions">
+            <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+            <form class="entry-search" action="./recipes/" method="get" role="search">
+              <label class="search-label" for="entry-search">Search cocktails or ingredients</label>
+              <input type="search" id="entry-search" name="q" placeholder="Cocktail or ingredient" maxlength="80">
+              <button type="submit">Search</button>
+            </form>
+          </div>
+          <nav class="entry-pills" aria-label="Recipe shortcuts">
+            <a href="./recipes/?q=gin">Gin</a>
+            <a href="./recipes/?q=lime">Lime</a>
+            <a href="./recipes/negroni/">Negroni</a>
+            <a href="./recipes/margarita/">Margarita</a>
           </nav>
         </div>
-        <footer class="entry-links">
+      </section>
+      <footer class="entry-links">
+        <div class="entry-footer-inner">
           <small>© 2026 The Home Bar</small>
           <nav aria-label="Site information"><a href="./about.html">About</a><a href="./help.html">FAQ</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><button class="poster-motion" type="button" aria-label="Pause artwork" title="Pause artwork" hidden>Ⅱ</button></nav>
-        </footer>
-      </section>
-      <div class="entry-resources">
-        <section class="entry-section" id="how-it-works">
-          <h2>What cocktails can I make with what I have?</h2>
-          <p>Add the bottles and mixers you have at home. The Home Bar shows which cocktails you can make now and which are one ingredient away.</p>
-          <div class="entry-features">
-            <div><h3><a href="./app.html#bar">Track your bar</a></h3><p>Keep a list of your bottles and see what needs restocking.</p></div>
-            <div><h3><a href="./app.html#recipes">Find a cocktail</a></h3><p>Match recipes to your ingredients and save the drinks you want to make again.</p></div>
-            <div><h3><a href="./app.html#menu">Create a guest menu</a></h3><p>Pick the drinks you’ll serve, then give friends a link or QR code.</p></div>
-          </div>
-        </section>
-        <section class="entry-section">
-          <h2>Find a cocktail recipe</h2>
-          <p>Search 60 cocktails by name or ingredient. Each recipe has measurements and step-by-step mixing instructions.</p>
-          <form class="entry-search" action="./recipes/" method="get" role="search">
-            <label class="search-label" for="entry-search">Cocktail name or ingredient</label>
-            <input type="search" id="entry-search" name="q" placeholder="Try gin, lime, or Negroni" maxlength="80">
-            <button type="submit">Search recipes</button>
-          </form>
-          <nav class="recipe-pills" aria-label="Popular cocktail recipes">${firstRecipes.map(entry =>
-            `<a href="./recipes/${entry.slug}/">${escape(entry.recipe.name)}</a>`).join("")}</nav>
-          <p>Compare our house recipes with the International Bartenders Association’s
-            <a href="${recipeReferences.negroni}">Negroni</a> and <a href="${recipeReferences.martini}">Dry Martini</a>.</p>
-        </section>
-      </div>
+        </div>
+      </footer>
     </main>`;
 }
 
