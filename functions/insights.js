@@ -1,4 +1,6 @@
-export async function onRequestGet({request,env}) {
+import { archiveCompletedDays, currentSourceNames, landingNames, utcDate } from "./_analytics.js";
+
+export async function onRequestGet({request,env,waitUntil}) {
   const url = new URL(request.url);
   const team = env.BAR_ACCESS_TEAM?.trim().replace(/\/$/, "");
   const aud = env.BAR_ACCESS_AUD?.trim();
@@ -6,7 +8,7 @@ export async function onRequestGet({request,env}) {
   const token = env.BAR_ANALYTICS_READ_TOKEN?.trim();
   const headers={
     "Content-Type":"text/html; charset=utf-8", "Cache-Control":"private, no-store",
-    "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "X-Robots-Tag":"noindex, nofollow",
   };
   const reply=(body,status=200)=>new Response(`<!doctype html>
@@ -48,6 +50,13 @@ export async function onRequestGet({request,env}) {
     nav a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: .45em; text-decoration-thickness: 2px; }
     .period, .message, .chart-dates, caption { color: var(--muted); }
     .period, .note { font-size: .82rem; }
+    .period-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+    .end-picker { display: flex; gap: 8px; align-items: baseline; font-size: .82rem; }
+    .end-picker input, .end-picker button { color: inherit; font: inherit; background: var(--paper); border: 1px solid var(--line); padding: 3px 5px; min-height: 32px; }
+    .end-picker button { cursor: pointer; }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding-block: 12px; }
+    .sources-grid h3 { margin: 0 0 4px; font-size: .9rem; }
+    .sources-grid dl > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-block: 5px; font-size: .85rem; }
     .message { margin-top: 8px; }
     .overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; margin-block: 14px; }
     .overview nav:first-child { display: grid; }
@@ -221,21 +230,53 @@ export async function onRequestGet({request,env}) {
     return message("Insights is signed in, but its analytics settings are incomplete.",503);
   }
 
-  const days=url.searchParams.get("days")==="30"?30:7;
+  const days = [7, 30, 90].find(range => String(range) === url.searchParams.get("days")) ?? 7;
   const now = new Date();
-  const start = utcDate(now, 1 - 2 * days);
+  const today = utcDate(now, 0);
+  const liveFrom = utcDate(now, -87);
+  const requested = url.searchParams.get("end") ?? "";
+  const parsed = new Date(requested + "T00:00:00Z");
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(+parsed) &&
+    utcDate(parsed, 0) === requested && requested <= today;
   try {
-    const query=`SELECT toDate(timestamp) AS day, blob1 AS event, SUM(_sample_interval * double1) AS total
-      FROM home_bar_events WHERE timestamp >= toDateTime('${start} 00:00:00', 'UTC')
-      GROUP BY day, event ORDER BY day FORMAT JSON`;
-    const result=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/analytics_engine/sql`,{
-      method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
-      headers:{Authorization:`Bearer ${token}`,"Content-Type":"text/plain"},body:query,
+    const db = env.BAR_ANALYTICS_ARCHIVE;
+    let archiveStart;
+    if (db) {
+      try {
+        archiveStart = (await db.prepare("SELECT MIN(day) AS earliest FROM analytics_daily").first())?.earliest;
+      } catch {
+        console.error("Insights archive is unavailable");
+      }
+    }
+    const minDate = archiveStart && archiveStart < liveFrom ? archiveStart : liveFrom;
+    const end = valid && requested >= minDate ? parsed : now;
+    const start = utcDate(end, 1 - 2 * days);
+    const query = `SELECT toDate(timestamp) AS day, blob1 AS event, blob2 AS source, blob3 AS landing,
+      SUM(_sample_interval * double1) AS total FROM home_bar_events
+      WHERE timestamp >= toDateTime('${liveFrom} 00:00:00', 'UTC')
+      GROUP BY day, event, source, landing ORDER BY day FORMAT JSON`;
+    const result = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/analytics_engine/sql`, {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
+      headers: {Authorization: `Bearer ${token}`, "Content-Type": "text/plain"}, body: query,
     });
-    if(!result.ok) return message("Counts are unavailable. Check the analytics token and try again.",502);
-    const {data}=await result.json();
-    if(!Array.isArray(data)) throw new Error("Missing count data");
-    return reply(report(data, days, now, url.searchParams.get("metric")));
+    if (!result.ok) return message("Counts are unavailable. Check the analytics token and try again.",502);
+    const {data} = await result.json();
+    if (!Array.isArray(data)) throw new Error("Missing count data");
+    let archived = [];
+    if (db) {
+      waitUntil(archiveCompletedDays(db, data, utcDate(now, -1))
+        .catch(() => console.error("Insights archive backfill failed")));
+      if (archiveStart && start < liveFrom) {
+        const result = await db.prepare(
+          "SELECT day, event, source, landing, total FROM analytics_daily WHERE day >= ? AND day < ? ORDER BY day",
+        ).bind(start, liveFrom).all();
+        archived = result.results;
+      }
+    }
+    const earliest = [archiveStart, data[0]?.day, today].filter(Boolean).sort()[0];
+    return reply(report([...archived, ...data], days, end, url.searchParams.get("metric"), {
+      earliest, today, minDate,
+    }));
   } catch {
     return message("Counts are temporarily unavailable. Refresh to try again.",502);
   }
@@ -267,12 +308,7 @@ async function authorize(token,team,aud) {
   }
 }
 
-function utcDate(now, offset) {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset))
-    .toISOString().slice(0, 10);
-}
-
-function report(rows, days, now, selected) {
+function report(rows, days, now, selected, coverage) {
   const labels = {
     visit: "Page loads",
     bottle_added: "Bottles added",
@@ -291,25 +327,25 @@ function report(rows, days, now, selected) {
   for (const {day, event, total} of rows) {
     const amount = Number(total);
     if (dates.includes(day) && Object.hasOwn(labels, event) && Number.isFinite(amount) && amount >= 0) {
-      counts.set(day + event, amount);
+      counts.set(day + event, (counts.get(day + event) ?? 0) + amount);
     }
   }
   const value = (day, event) => Math.round(counts.get(day + event) ?? 0);
   const sum = (period, event) => period.reduce((total, day) => total + value(day, event), 0);
   const currentDates = dates.slice(days);
   const previousDates = dates.slice(0, days);
-  const current = currentDates.map(day => value(day, metric));
-  const previous = previousDates.map(day => value(day, metric));
+  const current = currentDates.map(day => day < coverage.earliest ? null : value(day, metric));
+  const previous = previousDates.map(day => day < coverage.earliest ? null : value(day, metric));
   const number = new Intl.NumberFormat("en");
   const formatDate = new Intl.DateTimeFormat("en", {month: "short", day: "numeric", timeZone: "UTC"});
   const short = day => formatDate.format(new Date(day));
-  const href = (range, event) => `/insights?days=${range}&amp;metric=${event}`;
-  const ranges = [7, 30].map(range => `<a href="${href(range, metric)}"${days === range ? ' aria-current="page"' : ""}>${range} days</a>`).join("");
+  const href = (range, event) => `/insights?days=${range}&amp;metric=${event}${through === coverage.today ? "" : "&amp;end=" + through}`;
+  const ranges = [7, 30, 90].map(range => `<a href="${href(range, metric)}"${days === range ? ' aria-current="page"' : ""}>${range} days</a>`).join("");
   const metricStats = event => {
     const total = sum(currentDates, event);
     const before = sum(previousDates, event);
     const delta = total - before;
-    const difference = delta === 0 ? (total === 0 ? "No events" : "No change") : `${delta > 0 ? "+" : "−"}${number.format(Math.abs(delta))} vs prior`;
+    const difference = previousDates[0] < coverage.earliest ? "Prior incomplete" : delta === 0 ? (total === 0 ? "No events" : "No change") : `${delta > 0 ? "+" : "−"}${number.format(Math.abs(delta))} vs prior`;
     return {total, difference};
   };
   const cards = entries => entries.map(([event, label]) => {
@@ -319,25 +355,61 @@ function report(rows, days, now, selected) {
     </a>`;
   }).join("");
 
-  const step = Math.max(1, Math.ceil(Math.max(...current, ...previous) / 4));
+  const chartSize = days === 90 ? 7 : 1;
+  const groups = Math.ceil(days / chartSize);
+  const bucket = values => Array.from({length: groups}, (_, i) => {
+    const slice = values.slice(i * chartSize, (i + 1) * chartSize);
+    return slice.every(value => value === null) ? null : slice.reduce((total, value) => total + (value ?? 0), 0);
+  });
+  const currentTrend = bucket(current);
+  const previousTrend = bucket(previous);
+  const step = Math.max(1, Math.ceil(Math.max(0, ...currentTrend, ...previousTrend) / 4));
+  const display = amount => amount === null ? "—" : number.format(amount);
+  const x = i => 100 * (i + 0.5) / groups;
   const point = (values, i, offset = 0) =>
-    `${100 * (i + 0.5) / days}% ${Math.min(100, Math.max(0, 99 - 98 * values[i] / (4 * step) + offset))}%`;
-  const trace = values =>
-    values.map((_, i) => point(values, i, -0.75))
-      .concat(values.map((_, i) => point(values, days - 1 - i, 0.75))).join(",");
-  const area = [point(current, 0, 1).split(" ")[0] + " 100%",
-    ...current.map((_, i) => point(current, i)), point(current, days - 1, 1).split(" ")[0] + " 100%"].join(",");
-  const readouts = currentDates.map((day, i) =>
-    `<div class="readout" id="day-${i}">
-      <strong>${short(day)} · ${number.format(current[i])}</strong> ${short(previousDates[i])} · ${number.format(previous[i])} prior
-    </div>`).join("");
-  const selectors = currentDates.map((day, i) =>
-    `<label class="day" id="point-${i}"><input type="radio" name="chart-day" aria-labelledby="day-${i}"${i === days - 1 ? " checked" : ""}></label>`).join("");
-  const readoutRules = currentDates.map((_, i) =>
+    `${x(i)}% ${Math.min(100, Math.max(0, 99 - 98 * values[i] / (4 * step) + offset))}%`;
+  const series = (values, name) => {
+    const indexes = values.flatMap((value, i) => value === null ? [] : [i]);
+    if (indexes.length === 0) return "";
+    const first = indexes[0];
+    const last = indexes.at(-1);
+    const upper = indexes.map(i => point(values, i, -0.75));
+    if (indexes.length === 1) upper.push(`${x(first) + 0.4}% ${upper[0].split(" ")[1]}`);
+    const trace = upper.concat([...indexes].reverse().map(i => point(values, i, 0.75))).join(",");
+    const area = [`${x(first)}% 100%`, ...indexes.map(i => point(values, i)), `${x(last)}% 100%`].join(",");
+    return `${name ? "" : '<div class="fill" style="clip-path:polygon(' + area + ')"></div>'}
+      <div class="line ${name}" style="clip-path:polygon(${trace})"></div>`;
+  };
+  const bucketDate = (dates, i) => {
+    const first = dates[i * chartSize];
+    const last = dates[Math.min((i + 1) * chartSize, dates.length) - 1];
+    return first === last ? short(first) : `${short(first)}–${short(last)}`;
+  };
+  const readouts = currentTrend.map((count, i) =>
+    `<div class="readout" id="day-${i}"><strong>${bucketDate(currentDates, i)} · ${display(count)}</strong>
+      ${bucketDate(previousDates, i)} · ${display(previousTrend[i])} prior</div>`).join("");
+  const selectors = currentTrend.map((_, i) =>
+    `<label class="day" id="point-${i}"><input type="radio" name="chart-day" aria-labelledby="day-${i}"${i === groups - 1 ? " checked" : ""}></label>`).join("");
+  const readoutRules = currentTrend.map((_, i) =>
     `.chart:has(#point-${i}:hover) #day-${i}, .chart:has(#point-${i} input:checked):not(:has(.day:hover)) #day-${i} { display:block; }`).join("");
   const ticks = [4, 3, 2, 1, 0].map(tick => `<span>${number.format(tick * step)}</span>`).join("");
   const entries = currentDates.map((day, i) =>
-    `<tr><th scope="row">${short(day)}</th><td>${number.format(current[i])}</td><td>${short(previousDates[i])}</td><td>${number.format(previous[i])}</td></tr>`).join("");
+    `<tr><th scope="row">${short(day)}</th><td>${display(current[i])}</td><td>${short(previousDates[i])}</td><td>${display(previous[i])}</td></tr>`).join("");
+  const sources = new Map();
+  const landings = new Map();
+  for (const row of rows) {
+    if (row.event !== "visit" || row.day < from || row.day > through || !Object.hasOwn(currentSourceNames, row.source)) continue;
+    const count = Number(row.total);
+    if (!Number.isFinite(count) || count <= 0) continue;
+    sources.set(row.source, (sources.get(row.source) ?? 0) + count);
+    if (Object.hasOwn(landingNames, row.landing)) landings.set(row.landing, (landings.get(row.landing) ?? 0) + count);
+  }
+  const ranked = (values, names) => [...values.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([key, total]) => `<div><dt>${names[key]}</dt><dd>${number.format(total)}</dd></div>`).join("");
+  const sourcesMarkup = sources.size
+    ? `<div class="sources-grid"><div><h3>Sources</h3><dl>${ranked(sources, currentSourceNames)}</dl></div>
+        <div><h3>Landing pages</h3><dl>${ranked(landings, landingNames)}</dl></div></div>`
+    : '<p class="note">No source data was recorded for these dates. Source history begins when collection was added.</p>';
   const metrics = Object.entries(labels);
   const definitions = {
     visit: "Loads of The Home Bar, including refreshes and repeat visits.",
@@ -352,7 +424,7 @@ function report(rows, days, now, selected) {
   const guideEntries = metrics.map(([event, label]) =>
     `<div><dt>${label}</dt><dd>${definitions[event]}</dd></div>`).join("");
   const traffic = metricStats("visit");
-  const loads = currentDates.map(day => value(day, "visit"));
+  const loads = bucket(currentDates.map(day => value(day, "visit")));
   const maxLoads = Math.max(1, ...loads);
   const trafficBars = loads.map(total => `<span style="--height:${100 * total / maxLoads}%"></span>`).join("");
   const trafficCard = `<a class="spotlight" href="${href(days, "visit")}"${metric === "visit" ? ' aria-current="page"' : ""}>
@@ -365,27 +437,31 @@ function report(rows, days, now, selected) {
   return `<div class="pagehead">
     <h1>Insights</h1><nav aria-label="Date range">${ranges}</nav>
   </div>
-  <p class="period">${short(from)}–${short(through)} · UTC</p>
+  <div class="period-row">
+    <p class="period">${short(from)}–${short(through)} · UTC</p>
+    <form action="/insights" class="end-picker"><input type="hidden" name="days" value="${days}"><input type="hidden" name="metric" value="${metric}">
+      <label>Through <input type="date" name="end" value="${through}" min="${coverage.minDate}" max="${coverage.today}"></label>
+      <button type="submit">Go</button>
+    </form>
+  </div>
   <div class="overview">
     <nav aria-label="Traffic">${trafficCard}</nav>
     <nav class="activity" aria-label="Bar activity">${cards(metrics.slice(1, 4))}</nav>
   </div>
   <section class="trend" id="trend" aria-labelledby="daily-trends">
     <h2 id="daily-trends">${labels[metric]} trend</h2>
-    <p class="comparison">${number.format(sum(currentDates, metric))} this period · ${number.format(sum(previousDates, metric))} in the previous ${days} days</p>
+    <p class="comparison">${through < coverage.earliest ? "No recorded history in this period" : number.format(sum(currentDates, metric)) + " this period"} · ${previousDates[0] < coverage.earliest ? "Previous period has incomplete history" : number.format(sum(previousDates, metric)) + " in the previous " + days + " days"}${chartSize > 1 ? " · Weekly totals" : ""}</p>
     <div class="key">
       <span>${short(from)}–${short(through)}</span>
       <span class="prior">${short(previousDates[0])}–${short(previousDates.at(-1))}</span>
     </div>
     <style>${readoutRules}</style>
-    <div class="chart" style="--days:${days}">
+    <div class="chart" style="--days:${groups}">
       <div class="chart-readout">${readouts}</div>
       <div class="scale" aria-hidden="true">${ticks}</div>
       <div class="plot">
         <div class="gridlines" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="fill" style="clip-path:polygon(${area})"></div>
-        <div class="line previous" style="clip-path:polygon(${trace(previous)})"></div>
-        <div class="line" style="clip-path:polygon(${trace(current)})"></div>
+        ${series(currentTrend, "")}${series(previousTrend, "previous")}
         <div class="picker" role="radiogroup" aria-label="Inspect daily counts">${selectors}</div>
       </div>
       <div class="chart-dates" aria-hidden="true"><span>${short(from)}</span><span>${short(through)}</span></div>
@@ -397,8 +473,13 @@ function report(rows, days, now, selected) {
         <tbody>${entries}</tbody>
       </table>
     </details>
-    <p class="note">Today’s count is still in progress.${metric === "visit" ? " Page loads include repeat visits." : ""}</p>
+    <p class="note">${through === coverage.today ? "Today’s count is still in progress. " : ""}${metric === "visit" ? "Page loads include repeat visits. " : ""}${dates[0] < coverage.earliest ? "A dash means history is unavailable." : ""}</p>
   </section>
+  <details class="more acquisition">
+    <summary>Traffic sources</summary>
+    <p class="note">Recorded arrivals by source and first page. Page loads within the site are excluded.</p>
+    ${sourcesMarkup}
+  </details>
   <details class="more"${metrics.findIndex(([event]) => event === metric) >= 4 ? " open" : ""}>
     <summary>More metrics</summary>
     <nav class="totals" aria-label="More metrics">${cards(metrics.slice(4))}</nav>

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+Disallow: /insights
+Sitemap: https://thehome.bar/sitemap.xml

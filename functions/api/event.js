@@ -1,9 +1,10 @@
+import { currentSourceNames, landingNames, increaseDaily, utcDate } from "../_analytics.js";
 const events = new Set([
   "visit", "guest_menu_opened", "bottle_added", "cocktail_saved",
   "custom_cocktail_created", "menu_saved", "menu_published", "backup_restored",
 ]);
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const reply = status => new Response(null, {
     status, headers: { "Cache-Control": "no-store" },
@@ -21,6 +22,14 @@ export async function onRequestPost({ request, env }) {
     }
   }
   if (!env.BAR_ANALYTICS) return reply(503);
-  env.BAR_ANALYTICS.writeDataPoint({ blobs: [event], doubles: [1] });
+  const sourceValue = request.headers.get("X-Home-Bar-Source");
+  const landingValue = request.headers.get("X-Home-Bar-Landing");
+  const source = event === "visit" && Object.hasOwn(currentSourceNames, sourceValue) ? sourceValue : "";
+  const landing = source && Object.hasOwn(landingNames, landingValue) ? landingValue : "";
+  env.BAR_ANALYTICS.writeDataPoint({ blobs: [event, source, landing], doubles: [1] });
+  if (env.BAR_ANALYTICS_ARCHIVE) {
+    waitUntil(increaseDaily(env.BAR_ANALYTICS_ARCHIVE, utcDate(new Date(), 0), event, source, landing)
+      .catch(() => console.error("Could not archive an analytics event")));
+  }
   return reply(204);
 }

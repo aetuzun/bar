@@ -1,0 +1,17 @@
+:root {
+  --pill-radius: 999px;
+  --indicator: 14px;
+  --nav-size: 1.06rem;
+  --control-motion: 200ms ease;
+  --paper: #fff;
+  --card: #f6f5f3;
+  --ink: #111;
+  --muted: #5e5b55;
+  --line: #c6c4bc;
+  --plate: #eeece6;
+  --width: min(1200px, 91%);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-synthesis: none;
+}

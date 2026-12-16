@@ -1,12 +1,13 @@
 import { defineConfig } from "vite";
+import { publicSite } from "./public-site";
 export default defineConfig({
   base: "./",
-  plugins: [{
+  plugins: [publicSite(), {
     name: "production-page-policy",
     apply: "build",
     transformIndexHtml() {
       return [
-        { tag: "meta", injectTo: "head-prepend", attrs: { name: "referrer", content: "no-referrer" } },
+        { tag: "meta", injectTo: "head-prepend", attrs: { name: "referrer", content: "same-origin" } },
         { tag: "meta", injectTo: "head-prepend", attrs: {
           "http-equiv": "Content-Security-Policy",
           content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'",
@@ -17,7 +18,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: { manualChunks: { validation: ["zod"] } },
-      input: { app: "index.html", about: "about.html", help: "help.html", privacy: "privacy.html", terms: "terms.html" },
+      input: { home: "index.html", app: "app.html", about: "about.html", help: "help.html", privacy: "privacy.html", terms: "terms.html" },
     },
   },
 });
