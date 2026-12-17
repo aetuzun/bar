@@ -70,7 +70,7 @@
   flex-direction: column;
   align-items: center;
   min-height: 100svh;
-  padding: max(clamp(32px, 8.5svh, 92px), env(safe-area-inset-top)) 16px 0;
+  padding: max(clamp(38px, 10svh, 106px), env(safe-area-inset-top)) 16px 0;
   background: #f8f8f5;
 }
 .public-site .featured-drink {
@@ -80,7 +80,7 @@
   gap: clamp(12px, 2.3svh, 24px);
   width: var(--art-size);
   margin-block: auto clamp(12px, 2svh, 20px);
-  padding-block-start: clamp(14px, 2.6svh, 28px);
+  padding-block-start: clamp(9px, 1.4svh, 16px);
 }
 .public-site .featured-stage {
   position: relative;
@@ -150,8 +150,8 @@
 }
 .public-site .entry-open:hover { background: #292e2a; }
 .public-site .entry-poster > .site-foot { margin-block-start: 0; background: transparent; }
-.public-site .entry-copy > .entry-open { margin-top: clamp(30px, 7.6svh, 76px); }
-.public-site .entry-pills { justify-content: center; width: min(100%, 760px); margin: 0 auto clamp(10px, 2.2svh, 24px); }
+.public-site .entry-copy > .entry-open { margin-top: clamp(28px, 6.8svh, 68px); }
+.public-site .entry-pills { justify-content: center; width: min(100%, 760px); margin: 0 auto clamp(16px, 3.2svh, 32px); }
 .public-site .entry-pill-row {
   --shortcut-size: 32px;
   --shortcut-gap: 4px;
@@ -248,11 +248,11 @@
   .public-site .catalog-toolbar:has(.stock-search-control[data-open="true"]) .filters { visibility: hidden; }
 }
 @media (max-width: 540px) {
-  .public-site .entry-poster { padding-top: max(clamp(32px, 8svh, 58px), env(safe-area-inset-top)); }
-  .public-site .entry-copy > .entry-open { margin-top: clamp(30px, 6.8svh, 52px); }
+  .public-site .entry-poster { padding-top: max(clamp(38px, 10.2svh, 74px), env(safe-area-inset-top)); }
+  .public-site .entry-copy > .entry-open { margin-top: clamp(36px, 8.5svh, 64px); }
   .public-site .featured-drink { --art-size: min(100%, clamp(175px, 36svh, 310px)); }
   .public-site .entry-copy h1 { font-size: clamp(2.1rem, 10.2vw, 3.25rem); }
-  .public-site .entry-pills { margin-block-end: clamp(24px, 4.6svh, 36px); }
+  .public-site .entry-pills { margin-block-end: clamp(30px, 5.8svh, 44px); }
   .public-site .entry-pill-row { --shortcut-size: 34px; }
   .public-site .entry-cocktail-links { min-width: 0; }
   .public-site :is(.entry-bottle-links, .entry-cocktail-links a:nth-child(n + 3)) {
