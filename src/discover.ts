@@ -106,7 +106,8 @@ if (feature && featureLink && feature.dataset.selection) {
   let previous: string | null = null;
   try { previous = sessionStorage.getItem("bar-featured-drink"); } catch { /* Selection works without storage. */ }
   const choices = drinks.filter(drink => drink.id !== previous);
-  const drink = choices[Math.floor(Math.random() * choices.length)];
+  const requested = new URLSearchParams(window.location.search).get("drink");
+  const drink = drinks.find(drink => drink.id === requested) ?? choices[Math.floor(Math.random() * choices.length)];
   if (drink) {
     feature.dataset.drink = drink.id;
     featureLink.textContent = drink.name;
