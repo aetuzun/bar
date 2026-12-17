@@ -252,7 +252,7 @@
   .public-site .entry-copy > .entry-open { margin-top: clamp(36px, 8.5svh, 64px); }
   .public-site .featured-drink { --art-size: min(100%, clamp(175px, 36svh, 310px)); }
   .public-site .entry-copy h1 { font-size: clamp(2.1rem, 10.2vw, 3.25rem); }
-  .public-site .entry-pills { margin-block-end: clamp(30px, 5.8svh, 44px); }
+  .public-site .entry-pills { margin-block-end: clamp(18px, 4svh, 32px); }
   .public-site .entry-pill-row { --shortcut-size: 34px; }
   .public-site .entry-cocktail-links { min-width: 0; }
   .public-site :is(.entry-bottle-links, .entry-cocktail-links a:nth-child(n + 3)) {
