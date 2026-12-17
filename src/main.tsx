@@ -1385,26 +1385,23 @@ function App() {
   }, []);
   const previousHash = useRef(hash);
   useEffect(() => {
-    const heading = document.querySelector("main h1");
+    const main = document.querySelector("main");
+    const heading = main?.querySelector("h1");
     const page = hash.startsWith("#guest") ? "Guest menu" : hash.startsWith("#qr/") ? "Menu QR code" : heading?.textContent;
     document.title = page === "Bar" || !page ? "The Home · Bar" : page + " · The Home Bar";
     if (previousHash.current !== hash && heading instanceof HTMLElement) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
+      if (!paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        main?.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+      }
     }
     previousHash.current = hash;
   }, [hash]);
   useEffect(() => {
     const changed = () => {
-      const update = () => {
-        flushSync(() => setHash(location.hash));
-        window.scrollTo(0, 0);
-      };
-      if (document.startViewTransition && !paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.startViewTransition(update);
-      } else {
-        update();
-      }
+      setHash(location.hash);
+      window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);

@@ -18,21 +18,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
-  ::view-transition { pointer-events: none; }
-  ::view-transition-group(root) { animation-duration: 220ms; }
-  ::view-transition-old(root) { animation: page-fade-out 170ms ease-in both; }
-  ::view-transition-new(root) { animation: page-arrive 220ms cubic-bezier(.22, .72, .22, 1) both; }
-  [data-paused]::view-transition-old(root),
-  [data-paused]::view-transition-new(root) { animation: none; }
-
-  @supports not selector(:active-view-transition) {
-    body { animation: page-arrive 180ms ease-out both; }
-  }
-
-  @keyframes page-fade-out { to { opacity: 0; } }
-  @keyframes page-arrive { from { opacity: 0; transform: translateY(5px); } }
+  html:not([data-paused]) #root > main { animation: page-fade-in 200ms ease-out both; }
+  html:not([data-paused]) body > main { animation: page-arrive 220ms cubic-bezier(.22, .72, .22, 1) both; }
+  @keyframes page-fade-in { from { opacity: .58; } }
+  @keyframes page-arrive { from { opacity: .58; translate: 0 5px; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
