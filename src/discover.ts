@@ -149,19 +149,25 @@ const homeToggle = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-t
 const homeSubmit = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-submit");
 if (homeSearch && homeInput && homeToggle && homeSubmit) {
   homeSearch.hidden = false;
-  const setOpen = (open: boolean) => {
+  const setOpen = (open: boolean, restoreFocus = true) => {
     homeSearch.dataset.open = String(open);
     homeInput.disabled = !open;
     homeSubmit.disabled = !open;
     homeToggle.setAttribute("aria-expanded", String(open));
     homeToggle.setAttribute("aria-label", open ? "Close search" : "Search recipes");
-    (open ? homeInput : homeToggle).focus({preventScroll: true});
+    if (open) homeInput.focus({preventScroll: true});
+    else if (restoreFocus) homeToggle.focus({preventScroll: true});
   };
   homeToggle.addEventListener("click", () => setOpen(homeSearch.dataset.open !== "true"));
   homeSearch.addEventListener("keydown", event => {
     if (event.key === "Escape" && homeSearch.dataset.open === "true") {
       event.preventDefault();
       setOpen(false);
+    }
+  });
+  document.addEventListener("click", event => {
+    if (homeSearch.dataset.open === "true" && !event.composedPath().includes(homeSearch)) {
+      setOpen(false, false);
     }
   });
 }
