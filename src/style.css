@@ -1,5 +1,6 @@
 @import "./theme.css";
 @import "./site-controls.css";
+@import "./recipe-layout.css";
 * {
   box-sizing: border-box;
 }
@@ -132,8 +133,7 @@ nav,
 nav {
   gap: clamp(15px, 3.5vw, 46px);
 }
-nav a,
-.filters button {
+nav a {
   text-decoration: none;
   min-height: 44px;
   display: inline-flex;
@@ -143,12 +143,10 @@ nav a,
 nav a {
   font-size: var(--nav-size);
 }
-nav a[aria-current],
-.filters button[aria-pressed="true"] {
+nav a[aria-current] {
   font-weight: 650;
 }
-nav a[aria-current]:after,
-.filters button[aria-pressed="true"]:after {
+nav a[aria-current]::after {
   content: "";
   position: absolute;
   left: 0;
@@ -156,26 +154,6 @@ nav a[aria-current]:after,
   bottom: 3px;
   height: 2px;
   background: var(--ink);
-}
-.pagehead {
-  padding: 32px 0 21px;
-}
-.pagehead h1 {
-  font-size: clamp(4.1rem, 8.5vw, 7.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.077em;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.filters {
-  gap: 0 clamp(16px, 2vw, 30px);
-  flex-wrap: wrap;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-}
-.filters button {
-  font-size: 0.96rem;
-  white-space: nowrap;
 }
 .group {
   display: grid;
@@ -549,15 +527,6 @@ dialog .actions {
   :root {
     --nav-size: 0.96rem;
   }
-  .pagehead {
-    padding: 26px 0 17px;
-  }
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    gap: 18px;
-  }
   .group {
     display: block;
     padding: 17px 0 12px;
@@ -777,18 +746,6 @@ dialog h2:focus { outline: none; }
 .guest-qr { flex-basis: 100%; grid-column: 1 / -1; margin: 12px 0; }
 .guest-qr svg { display: block; max-width: 100%; height: auto; }
 .guest-qr figcaption { margin-top: 6px; }
-.filter-bar {
-  position: relative;
-  border-bottom: 1px solid var(--line);
-}
-.filter-bar .filters {
-  border-bottom: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-inline-end: 66px;
-}
-.filter-bar .filters::-webkit-scrollbar { display: none; }
 .filter-add {
   position: absolute;
   inset-block: 0;
@@ -1003,7 +960,6 @@ dialog h2:focus { outline: none; }
 }
 
 
-.filter-bar .filters { padding-inline-end: 0; }
 .filter-add {
   position: fixed;
   inset: auto max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) auto;
@@ -1062,7 +1018,7 @@ dialog .step-count { margin-top: 0; }
   .menu-section .menurow { grid-template-columns: 34% minmax(0,1fr); }
 }
 
-:root { --width: min(940px, 91%); }
+:root { --width: var(--app-width); }
 .filter-add, .dropdown-add[aria-expanded="true"] span {
   color: var(--ink); background: white;
 }
@@ -1384,17 +1340,6 @@ main:focus, main h1:focus { outline: none; }
 
 .info-copy h1 { overflow-wrap: anywhere; }
 
-.app-recipe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 12px; margin-block: 12px; }
-.app-recipe-grid .recipe-preview {
-  margin: 0; min-width: 0; padding: 8px 12px; column-gap: 0;
-  grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "head" "tools";
-  grid-template-rows: auto 1fr auto; align-items: start;
-}
-.app-recipe-grid .recipe-preview > .drink-art { height: clamp(105px, 15vw, 160px); width: 100%; margin-top: 14px; }
-.app-recipe-grid .recipe-preview .recipe-heading { padding: 4px 0 0; align-self: start; }
-.app-recipe-grid .recipe-heading h2 { font-size: clamp(1.16rem, 2.3vw, 1.55rem); overflow-wrap: anywhere; }
-.app-recipe-grid .flavor { line-height: 1.35; }
-.app-recipe-grid .recipe-preview .composition { margin-top: 6px; }
 .app-recipe-grid .recipe-preview .recipe-tools { flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
 .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: auto; }
 .app-recipe-grid .recipe-preview > .card-remove > span { transform: rotate(45deg); }
@@ -1402,12 +1347,8 @@ main:focus, main h1:focus { outline: none; }
 .recipe-note h3 { color: var(--ink); margin-bottom: 4px; }
 .recipe-note a { display: inline-block; margin-top: 7px; font-size: .82rem; }
 @media (max-width: 800px) {
-  .app-recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-recipe-grid .recipe-preview .recipe-tools { display: flex; }
 }
 @media (max-width: 500px) {
-  .app-recipe-grid { gap: 8px; }
-  .app-recipe-grid .recipe-preview { padding-inline: 8px; }
-  .app-recipe-grid .recipe-preview .composition { font-size: .76rem; }
   .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: 0; }
 }

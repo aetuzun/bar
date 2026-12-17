@@ -121,10 +121,10 @@ function shell(content: string, root: string) {
   ${footer(root)}`;
 }
 
-function artwork(entry: Entry, root: string, lazy = false) {
+function artwork(entry: Entry, root: string) {
   const id = recipeArtId(entry.recipe);
   return `<div class="art"><img src="${root}images/cocktails/${id}.svg"
-    alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"${lazy ? ' loading="lazy"' : ""}></div>`;
+    alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"></div>`;
 }
 
 const bottleShortcuts = [
@@ -135,15 +135,16 @@ const bottleShortcuts = [
 ] as const;
 
 function cards(entries: Entry[], root: string) {
-  return `<div class="catalog-grid">${entries.map(entry => {
+  return `<div class="app-recipe-grid">${entries.map(entry => {
     const kinds = entry.recipe.ingredients.map(([kind]) => kind);
     const ingredients = kinds.join(" · ");
     const aliases = bottleShortcuts.filter(([, kind]) => kinds.includes(kind)).map(([name]) => name);
     return `<article class="catalog-card" data-family="${escape(families[entry.id] ?? "")}"
       data-cocktail="${escape([entry.recipe.name, ingredients, ...aliases].join(" "))}">
-      <a class="recipe-open" href="${root}recipes/${entry.slug}/" aria-label="View ${escape(entry.recipe.name)} recipe">
-        ${artwork(entry, root, true)}<div class="catalog-copy"><h2>${escape(entry.recipe.name)}</h2>
-        <p>${escape(entry.recipe.style)}</p><small>${escape(ingredients)}</small></div>
+      <a class="recipe-preview recipe-open" href="${root}recipes/${entry.slug}/" aria-label="View ${escape(entry.recipe.name)} recipe">
+        <div class="drink-art"><img class="glass" src="${root}images/cocktails/${recipeArtId(entry.recipe)}.svg" alt="" width="320" height="320" loading="lazy"></div>
+        <div class="recipe-heading"><h2>${escape(entry.recipe.name)}</h2>
+        <p class="flavor">${escape(entry.recipe.style)}</p><p class="composition">${escape(ingredients)}</p></div>
       </a>
     </article>`;
   }).join("")}</div>`;
@@ -284,11 +285,11 @@ export function publicSite(): Plugin {
 <meta http-equiv="Content-Security-Policy" content="${responsePolicy}">
 ${meta(page, root)}
 ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
-</head><body class="public-site">${content}</body></html>`);
+</head><body class="public-site${page === recipeIndex ? " recipe-library" : ""}">${content}</body></html>`);
       };
-      write(recipeIndex, shell(`<div class="catalog-head"><h1>Recipes</h1></div>
-        <div class="catalog-toolbar stock-filter-bar" hidden>
-          <div class="catalog-filters" role="group" aria-label="Cocktail families">
+      write(recipeIndex, shell(`<div class="pagehead"><h1>Recipes</h1></div>
+        <div class="filter-bar catalog-toolbar stock-filter-bar" hidden>
+          <div class="filters" role="group" aria-label="Cocktail families">
             ${["All", ...new Set(Object.values(families))].map(family =>
               `<button type="button" data-family="${escape(family)}" aria-pressed="${family === "All"}">${escape(family)}</button>`).join("")}
           </div>

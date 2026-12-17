@@ -10,6 +10,7 @@
   --muted: #5e5b55;
   --line: #c6c4bc;
   --plate: #eeece6;
+  --app-width: min(940px, 91%);
   --width: min(1200px, 91%);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   background: var(--paper);

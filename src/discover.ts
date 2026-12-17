@@ -25,7 +25,7 @@ const searchForm = search?.form;
 const searchButton = searchForm?.querySelector<HTMLButtonElement>("button");
 const searchIcon = searchButton?.querySelector("span");
 const cards = [...document.querySelectorAll<HTMLElement>("[data-cocktail]")];
-const filters = [...document.querySelectorAll<HTMLButtonElement>(".catalog-filters button")];
+const filters = [...document.querySelectorAll<HTMLButtonElement>(".catalog-toolbar .filters button")];
 const noResults = document.querySelector<HTMLElement>(".catalog-empty");
 
 function normalize(value: string) {
