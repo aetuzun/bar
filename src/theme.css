@@ -20,6 +20,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
+  ::view-transition { pointer-events: none; }
   ::view-transition-group(root) { animation-duration: 220ms; }
   ::view-transition-old(root) { animation: page-fade-out 170ms ease-in both; }
   ::view-transition-new(root) { animation: page-arrive 220ms cubic-bezier(.22, .72, .22, 1) both; }
