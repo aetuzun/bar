@@ -99,6 +99,22 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
   render();
 }
 
+const feature = document.querySelector<HTMLElement>(".featured-drink");
+const featureLink = feature?.querySelector<HTMLAnchorElement>(".featured-link");
+if (feature && featureLink && feature.dataset.selection) {
+  const drinks: Array<{ id: string; name: string; href: string }> = JSON.parse(feature.dataset.selection);
+  let previous: string | null = null;
+  try { previous = sessionStorage.getItem("bar-featured-drink"); } catch { /* Selection works without storage. */ }
+  const choices = drinks.filter(drink => drink.id !== previous);
+  const drink = choices[Math.floor(Math.random() * choices.length)];
+  if (drink) {
+    feature.dataset.drink = drink.id;
+    featureLink.textContent = drink.name;
+    featureLink.href = drink.href;
+    try { sessionStorage.setItem("bar-featured-drink", drink.id); } catch { /* This page only. */ }
+  }
+}
+
 const shortcuts = document.querySelector(".entry-pills");
 const bottleLinks = shortcuts?.querySelector(".entry-bottle-links");
 const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links");
@@ -157,9 +173,9 @@ if (header) {
   updateHeader();
 }
 
-const painting = document.querySelector<HTMLElement>(".entry-poster");
-if (painting) {
+const poster = document.querySelector<HTMLElement>(".entry-poster");
+if (poster) {
   try {
-    painting.toggleAttribute("data-motion-paused", sessionStorage.getItem("bar-motion-paused") === "true");
+    poster.toggleAttribute("data-motion-paused", sessionStorage.getItem("bar-motion-paused") === "true");
   } catch { /* Session storage may be disabled. */ }
 }

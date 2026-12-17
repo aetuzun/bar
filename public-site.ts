@@ -151,23 +151,26 @@ function cards(entries: Entry[], root: string) {
 }
 
 function landing() {
+  const featured = ["negroni", "martini", "highball", "daiquiri", "moscow-mule"].map(id => {
+    const entry = publicRecipes.find(recipe => recipe.id === id);
+    if (!entry) throw new Error("Missing featured cocktail: " + id);
+    return { id, name: entry.recipe.name, href: `./recipes/${entry.slug}/` };
+  });
+  const first = featured[0];
   const bottles = bottleShortcuts.map(([name]) => `<a href="./recipes/?q=${encodeURIComponent(name)}">${escape(name)}</a>`);
   const cocktails = publicRecipes.map(({recipe, slug}) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`);
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
       <section class="entry-poster" aria-label="The Home Bar">
-        <div class="entry-art" style="--paint: url('./images/negroni-poster.jpg')">
-          <div class="painting">
-            <img src="./images/negroni-poster.jpg" alt="A painted Negroni with a large ice cube and orange twist" fetchpriority="high" width="1536" height="1024">
-            <div class="painting-motion" aria-hidden="true">
-              <i class="paint-leaf"></i><i class="paint-peel"></i><i class="paint-ice"></i><i class="paint-glass"></i>
-            </div>
-          </div>
-        </div>
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
           <p>Make a drink with what you have.</p>
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+        </div>
+        <figure class="featured-drink" data-drink="${first.id}" data-selection="${escape(JSON.stringify(featured))}">
+          <div class="featured-stage" aria-hidden="true"><div class="featured-art"></div></div>
+          <figcaption><a class="featured-link" href="${first.href}">${escape(first.name)}</a></figcaption>
+        </figure>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
             <div class="entry-pill-row">
               <form class="entry-search" data-open="false" action="./recipes/" method="get" role="search" hidden>
@@ -188,7 +191,6 @@ function landing() {
           </nav>
           <template id="bottle-shortcuts">${bottles.join("")}</template>
           <template id="cocktail-shortcuts">${cocktails.join("")}</template>
-        </div>
         ${footer("./")}
       </section>
     </main>`;

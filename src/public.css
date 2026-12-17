@@ -66,50 +66,61 @@
 
 .public-site .entry-page { width: 100%; padding: 0; }
 .public-site .entry-poster {
-  position: relative;
-  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100svh;
+  padding: max(clamp(22px, 7svh, 74px), env(safe-area-inset-top)) 16px 0;
+  background: #f8f8f5;
+}
+.public-site .featured-drink {
+  --art-size: min(100%, clamp(210px, 43svh, 455px));
   display: grid;
   justify-items: center;
-  align-content: start;
-  min-height: max(620px, 100svh);
-  padding: max(clamp(22px, 4svh, 48px), env(safe-area-inset-top)) 16px 0;
-  background: #c2e7df;
+  gap: 8px;
+  width: var(--art-size);
+  margin-block: clamp(8px, 2svh, 22px) 0;
 }
-.public-site .entry-art { position: absolute; inset: 0; overflow: hidden; z-index: -1; container-type: size; }
-.public-site .entry-art::before {
+.public-site .featured-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #f8f8f5;
+}
+.public-site .featured-stage::after {
   content: "";
   position: absolute;
-  inset: -20px;
-  background: var(--paint) center / cover;
-  filter: blur(16px);
+  z-index: -1;
+  inset: 84% 23% 8%;
+  border-radius: 50%;
+  background: #39322421;
+  filter: blur(8px);
 }
-.public-site .painting { position: absolute; inset-block: 0; left: 50%; width: 150cqh; transform: translateX(-50%); }
-@container (min-aspect-ratio: 3 / 2) {
-  .public-site .painting { mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.public-site .featured-art {
+  width: 100%;
+  height: 100%;
+  background: url("/images/featured-cocktails.jpg") var(--plate-x, 0%) var(--plate-y, 0%) / 300% 200% no-repeat;
+  mix-blend-mode: multiply;
 }
-.public-site .painting img { display: block; width: 100%; height: 100%; }
-.public-site .painting-motion, .public-site .painting-motion > i { position: absolute; pointer-events: none; }
-.public-site .painting-motion { inset: 0; }
-.public-site .paint-leaf, .public-site .paint-peel, .public-site .paint-ice {
-  inset: 0; background: var(--paint) center / 100% 100%;
+.public-site [data-drink="martini"] { --plate-x: 50%; }
+.public-site [data-drink="highball"] { --plate-x: 100%; }
+.public-site [data-drink="daiquiri"] { --plate-y: 100%; }
+.public-site [data-drink="moscow-mule"] { --plate-x: 50%; --plate-y: 100%; }
+.public-site .featured-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding-inline: 13px;
+  border: 1px solid #13271e28;
+  border-radius: var(--pill-radius);
+  background: var(--paper);
+  font-size: .86rem;
+  font-weight: 650;
+  text-decoration: none;
 }
-.public-site .paint-leaf {
-  clip-path: polygon(19.5% 85.4%, 23.6% 80.6%, 27.2% 74.5%, 30.4% 73.6%, 35.2% 75.6%, 38.6% 79.2%, 34.8% 82.7%, 27.4% 84.6%);
-  transform-origin: 21% 85%;
-}
-.public-site .paint-peel {
-  clip-path: polygon(45.2% 53.1%, 46.6% 51.6%, 49.5% 50.9%, 51.2% 51.8%, 52.4% 55.8%, 51.3% 58.1%, 48.1% 60.1%, 44.7% 60.7%, 42.3% 58.5%, 42.1% 55.3%, 44.1% 56.6%, 48.7% 55.2%, 49.7% 53.9%, 47.6% 52.7%);
-  transform-origin: 46% 59%;
-}
-.public-site .paint-ice {
-  clip-path: polygon(46.1% 62%, 49.5% 60.7%, 55.2% 58.8%, 57.7% 60.4%, 57.5% 68.4%, 55.4% 73.1%, 47.1% 76%, 45.6% 71%);
-  transform-origin: 51% 66%;
-}
-.public-site .paint-glass {
-  left: 59.25%; top: 55.7%; width: .8%; height: 27%; border-radius: 90%;
-  background: linear-gradient(180deg, #fff0, #fff9 24%, #fff2 60%, #fff9 82%, #fff0);
-  opacity: 0;
-}
+.public-site .featured-link:hover { text-decoration: underline; }
 .public-site .entry-copy { width: min(100%, 760px); text-align: center; }
 .public-site .entry-copy h1 {
   font: 700 clamp(2.55rem, 5.3vw, 4rem)/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -131,13 +142,9 @@
   box-shadow: 0 2px 10px #0002, 0 0 0 1px #ffffff75;
 }
 .public-site .entry-open:hover { background: #292e2a; }
-.public-site .entry-poster > .site-foot {
-  position: absolute;
-  inset: auto 0 0;
-  background: transparent;
-}
+.public-site .entry-poster > .site-foot { margin-block-start: auto; background: transparent; }
 .public-site .entry-copy > .entry-open { margin-top: clamp(18px, 3.2svh, 28px); }
-.public-site .entry-pills { justify-content: center; margin: clamp(20px, 3.4svh, 29px) auto 0; }
+.public-site .entry-pills { justify-content: center; width: min(100%, 760px); margin: clamp(20px, 4svh, 52px) auto clamp(20px, 4svh, 52px); }
 .public-site .entry-pill-row {
   position: relative;
   display: flex;
@@ -206,24 +213,26 @@
 }
 .public-site .entry-search button:focus-visible { outline: 2px solid #4f54a1; outline-offset: -2px; border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) {
-  .public-site :is(.entry-open, .entry-pill-row a, .entry-search button) {
+  .public-site :is(.entry-open, .featured-link, .entry-pill-row a, .entry-search button) {
     transition: scale 120ms ease-out;
   }
-  .public-site :is(.entry-open, .entry-pill-row a, .entry-search button):active { scale: .97; }
-  .public-site .paint-leaf { animation: leaf-sway 8s ease-in-out infinite alternate; }
-  .public-site .paint-peel { animation: peel-drift 7s ease-in-out infinite alternate; }
-  .public-site .paint-ice { animation: ice-drift 6s ease-in-out infinite alternate; }
-  .public-site .paint-glass { animation: glass-glint 10s ease-in-out infinite; }
-  .public-site .entry-poster[data-motion-paused] .painting-motion > i { animation-play-state: paused; }
+  .public-site :is(.entry-open, .featured-link, .entry-pill-row a, .entry-search button):active { scale: .97; }
+  .public-site .entry-poster:not([data-motion-paused]) .featured-art {
+    animation: featured-glass 5.2s ease-in-out infinite;
+  }
+  .public-site .entry-poster:not([data-motion-paused]) .featured-stage::after {
+    animation: featured-shadow 5.2s ease-in-out infinite;
+  }
   .public-site .entry-poster:not([data-motion-paused]) .shortcuts-enter { animation: shortcut-enter 480ms ease-out both; }
   @keyframes shortcut-enter { from { opacity: .65; transform: translateY(3px); } }
-  @keyframes leaf-sway { from { transform: none; } to { transform: rotate(.85deg); } }
-  @keyframes peel-drift { from { transform: none; } to { transform: translateY(-2px) rotate(.7deg); } }
-  @keyframes ice-drift { from { transform: none; } to { transform: translate(1.5px, -2.5px) rotate(.5deg); } }
-  @keyframes glass-glint { 0%, 100% { opacity: .05; transform: translateY(3px); } 45% { opacity: .72; transform: translateY(-3px); } }
-}
-@media (prefers-reduced-motion: reduce) {
-.public-site .painting-motion { display: none; }
+  @keyframes featured-glass {
+    0%, 100% { transform: translateY(0) rotate(-.7deg); }
+    50% { transform: translateY(-9px) rotate(.9deg); }
+  }
+  @keyframes featured-shadow {
+    0%, 100% { opacity: .8; transform: scale(1); }
+    50% { opacity: .4; transform: scale(.9); }
+  }
 }
 .public-site .catalog-toolbar {
   padding-inline-end: 44px;
@@ -247,7 +256,8 @@
   .public-site .catalog-toolbar:has(.stock-search-control[data-open="true"]) .filters { visibility: hidden; }
 }
 @media (max-width: 540px) {
-  .public-site .entry-poster { min-height: max(620px, 100svh); }
+  .public-site .entry-poster { padding-top: max(clamp(23px, 5svh, 38px), env(safe-area-inset-top)); }
+  .public-site .featured-drink { --art-size: min(100%, clamp(190px, 39svh, 330px)); }
   .public-site .entry-copy h1 { font-size: clamp(2.1rem, 10.2vw, 3.25rem); }
   .public-site .entry-pills { max-width: 365px; }
   .public-site .entry-pill-row {
