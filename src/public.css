@@ -70,7 +70,7 @@
   flex-direction: column;
   align-items: center;
   min-height: 100svh;
-  padding: max(clamp(22px, 7svh, 74px), env(safe-area-inset-top)) 16px 0;
+  padding: max(clamp(32px, 8.5svh, 92px), env(safe-area-inset-top)) 16px 0;
   background: #f8f8f5;
 }
 .public-site .featured-drink {
@@ -83,7 +83,6 @@
   padding-block-start: clamp(14px, 2.6svh, 28px);
 }
 .public-site .featured-stage {
-  --cocktail-art: url("/images/featured-cocktails.jpg");
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -103,7 +102,7 @@
 .public-site .featured-art {
   width: 100%;
   height: 100%;
-  background: var(--cocktail-art) var(--plate-x, 0%) var(--plate-y, 0%) / 300% 200% no-repeat;
+  background: url("/images/featured-cocktails.jpg") var(--plate-x, 0%) var(--plate-y, 0%) / 300% 200% no-repeat;
   mix-blend-mode: multiply;
   mask-image: linear-gradient(to right, transparent, #000 5% 95%, transparent),
     linear-gradient(to bottom, transparent, #000 5% 95%, transparent);
@@ -118,12 +117,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding-inline: 13px;
+  min-height: 33px;
+  padding-inline: 11px;
   border: 1px solid #13271e28;
   border-radius: var(--pill-radius);
   background: var(--paper);
-  font-size: .86rem;
+  font-size: .81rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -151,20 +150,22 @@
 }
 .public-site .entry-open:hover { background: #292e2a; }
 .public-site .entry-poster > .site-foot { margin-block-start: 0; background: transparent; }
-.public-site .entry-copy > .entry-open { margin-top: clamp(28px, 6.5svh, 60px); }
+.public-site .entry-copy > .entry-open { margin-top: clamp(30px, 7.6svh, 76px); }
 .public-site .entry-pills { justify-content: center; width: min(100%, 760px); margin: 0 auto clamp(10px, 2.2svh, 24px); }
 .public-site .entry-pill-row {
+  --shortcut-size: 32px;
+  --shortcut-gap: 4px;
   position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--shortcut-gap);
   min-width: 0;
   max-width: 100%;
 }
-.public-site .entry-pill-row:has(.entry-search:not([hidden])) { padding-inline-start: 39px; }
+.public-site .entry-pill-row:has(.entry-search:not([hidden])) { padding-inline-start: calc(var(--shortcut-size) + var(--shortcut-gap)); }
 .public-site .entry-shortcut-track {
   display: flex;
-  gap: 5px;
+  gap: var(--shortcut-gap);
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -172,19 +173,16 @@
   margin: -3px;
 }
 .public-site .entry-shortcut-track::-webkit-scrollbar { display: none; }
-.public-site :is(.entry-bottle-links, .entry-cocktail-links) { display: flex; gap: 5px; }
-.public-site .entry-pill-row:has(.entry-search[data-open="true"]) .entry-bottle-links { visibility: hidden; }
-@media (min-width: 541px) {
-  .public-site .entry-pill-row:has(.entry-search[data-open="true"]) :is(.entry-cocktail-links, .all-recipes) { visibility: hidden; }
-}
+.public-site :is(.entry-bottle-links, .entry-cocktail-links) { display: flex; gap: var(--shortcut-gap); }
+.public-site .entry-pill-row:has(.entry-search[data-open="true"]) :is(.entry-shortcut-track, .all-recipes) { visibility: hidden; }
 .public-site .entry-pills a, .public-site .entry-search {
-  min-height: 34px;
+  min-height: var(--shortcut-size);
   border: 1px solid #13271e36;
   border-radius: var(--pill-radius);
   background: #ffffffb5;
   font-size: .78rem;
 }
-.public-site .entry-pills a { flex: none; padding-inline: 9px; white-space: nowrap; }
+.public-site .entry-pills a { flex: none; justify-content: center; padding-inline: 8px; white-space: nowrap; }
 .public-site .entry-pills a:hover { background: var(--paper); text-decoration: none; }
 .public-site .entry-pills .all-recipes { font-weight: 650; }
 .public-site .entry-search {
@@ -193,22 +191,22 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--shortcut-size);
+  height: var(--shortcut-size);
   overflow: hidden;
   transition: width var(--control-motion), background-color var(--control-motion);
   transition-timing-function: cubic-bezier(.22, .72, .22, 1);
 }
 .public-site .entry-search[hidden] { display: none; }
 .public-site .entry-search[data-open="true"] { width: 100%; background: #fffffff2; }
-.public-site .entry-search :is(input, button) { min-height: 32px; border: 0; background: transparent; color: var(--ink); }
+.public-site .entry-search :is(input, button) { min-height: calc(var(--shortcut-size) - 2px); border: 0; background: transparent; color: var(--ink); }
 .public-site .entry-search input { flex: 1; min-width: 0; padding: 0; outline: none; font: inherit; font-size: 1rem; }
 .public-site .entry-search :is(input, .entry-search-submit) {
   opacity: 1;
   transition: opacity var(--control-motion);
 }
 .public-site .entry-search :is(input, .entry-search-submit):disabled { opacity: 0; visibility: hidden; pointer-events: none; }
-.public-site .entry-search button { width: 32px; flex: none; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.public-site .entry-search button { width: calc(var(--shortcut-size) - 2px); flex: none; display: grid; place-items: center; padding: 0; cursor: pointer; }
 .public-site .entry-search :is(.search-icon, .search-close) { scale: .8; }
 .public-site .entry-search-toggle > span {
   grid-area: 1 / 1;
@@ -227,29 +225,6 @@
   .public-site :is(.entry-open, .featured-link, .entry-pill-row a, .entry-search button):active { scale: .97; }
   .public-site .entry-poster:not([data-motion-paused]) .shortcuts-enter { animation: shortcut-enter 480ms ease-out both; }
   @keyframes shortcut-enter { from { opacity: .65; transform: translateY(3px); } }
-
-  /* Hinge the exposed curl just above the rim, where it meets the still artwork. */
-  .public-site .entry-poster:not([data-motion-paused]) [data-drink="negroni"] .featured-stage {
-    --peel-hinge: 17.8%;
-  }
-  .public-site .entry-poster:not([data-motion-paused]) [data-drink="negroni"] .featured-art {
-    clip-path: inset(var(--peel-hinge) 0 0);
-  }
-  .public-site .entry-poster:not([data-motion-paused]) [data-drink="negroni"] .featured-stage::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--cocktail-art) 0 0 / 300% 200% no-repeat;
-    mix-blend-mode: multiply;
-    clip-path: inset(0 0 calc(100% - var(--peel-hinge)));
-    transform-origin: center var(--peel-hinge);
-    animation: negroni-peel 3.5s ease-in-out .65s both;
-  }
-  @keyframes negroni-peel {
-    0%, 100% { transform: skewX(0); }
-    45% { transform: skewX(-12deg); }
-    75% { transform: skewX(3deg); }
-  }
 }
 .public-site .catalog-toolbar {
   padding-inline-end: 44px;
@@ -273,28 +248,22 @@
   .public-site .catalog-toolbar:has(.stock-search-control[data-open="true"]) .filters { visibility: hidden; }
 }
 @media (max-width: 540px) {
-  .public-site .entry-poster { padding-top: max(clamp(23px, 5svh, 38px), env(safe-area-inset-top)); }
-  .public-site .entry-copy > .entry-open { margin-top: clamp(26px, 5.4svh, 42px); }
+  .public-site .entry-poster { padding-top: max(clamp(32px, 8svh, 58px), env(safe-area-inset-top)); }
+  .public-site .entry-copy > .entry-open { margin-top: clamp(30px, 6.8svh, 52px); }
   .public-site .featured-drink { --art-size: min(100%, clamp(175px, 36svh, 310px)); }
   .public-site .entry-copy h1 { font-size: clamp(2.1rem, 10.2vw, 3.25rem); }
-  .public-site .entry-pills { max-width: 365px; }
-  .public-site .entry-pill-row {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-    row-gap: 8px;
+  .public-site .entry-pills { margin-block-end: clamp(24px, 4.6svh, 36px); }
+  .public-site .entry-pill-row { --shortcut-size: 34px; }
+  .public-site .entry-cocktail-links { min-width: 0; }
+  .public-site :is(.entry-bottle-links, .entry-cocktail-links a:nth-child(n + 3)) {
+    display: none;
   }
-  .public-site .entry-pill-row:has(.entry-search:not([hidden])) { padding-inline-start: 0; }
-  .public-site .entry-shortcut-track { display: contents; }
-  .public-site .entry-bottle-links { grid-row: 1; grid-column: 2 / -1; }
-  .public-site .entry-cocktail-links { grid-row: 2; grid-column: 1 / 3; }
-  .public-site .entry-pill-row > .all-recipes { grid-row: 2; grid-column: 3; }
-  .public-site :is(.entry-bottle-links, .entry-cocktail-links) a {
+  .public-site .entry-cocktail-links a {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
-    line-height: 32px;
+    line-height: calc(var(--shortcut-size) - 2px);
     text-overflow: ellipsis;
   }
 }
