@@ -172,10 +172,11 @@ function landing() {
               <form class="entry-search" data-open="false" action="./recipes/" method="get" role="search" hidden>
                 <button type="button" class="entry-search-toggle" aria-label="Search recipes" aria-controls="entry-search" aria-expanded="false">
                   <span class="search-icon" aria-hidden="true"></span>
+                  <span class="search-close" aria-hidden="true"></span>
                 </button>
                 <label class="search-label" for="entry-search">Search cocktails or ingredients</label>
                 <input type="search" id="entry-search" name="q" placeholder="Cocktail or ingredient" maxlength="80" enterkeyhint="search" disabled>
-                <button type="submit" class="entry-search-submit" aria-label="Submit search" hidden><span class="search-icon" aria-hidden="true"></span></button>
+                <button type="submit" class="entry-search-submit" aria-label="Submit search" disabled><span class="search-icon" aria-hidden="true"></span></button>
               </form>
               <div class="entry-shortcut-track">
                 <div class="entry-bottle-links">${bottles.slice(0, 3).join("")}</div>

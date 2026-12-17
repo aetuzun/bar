@@ -131,16 +131,14 @@ const homeSearch = document.querySelector<HTMLFormElement>(".entry-search");
 const homeInput = homeSearch?.querySelector<HTMLInputElement>("input");
 const homeToggle = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-toggle");
 const homeSubmit = homeSearch?.querySelector<HTMLButtonElement>(".entry-search-submit");
-const homeSearchIcon = homeToggle?.querySelector("span");
-if (homeSearch && homeInput && homeToggle && homeSubmit && homeSearchIcon) {
+if (homeSearch && homeInput && homeToggle && homeSubmit) {
   homeSearch.hidden = false;
   const setOpen = (open: boolean) => {
     homeSearch.dataset.open = String(open);
     homeInput.disabled = !open;
-    homeSubmit.hidden = !open;
+    homeSubmit.disabled = !open;
     homeToggle.setAttribute("aria-expanded", String(open));
     homeToggle.setAttribute("aria-label", open ? "Close search" : "Search recipes");
-    homeSearchIcon.className = open ? "search-close" : "search-icon";
     (open ? homeInput : homeToggle).focus({preventScroll: true});
   };
   homeToggle.addEventListener("click", () => setOpen(homeSearch.dataset.open !== "true"));

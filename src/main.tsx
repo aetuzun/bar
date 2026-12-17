@@ -1396,8 +1396,15 @@ function App() {
   }, [hash]);
   useEffect(() => {
     const changed = () => {
-      setHash(location.hash);
-      window.scrollTo(0, 0);
+      const update = () => {
+        flushSync(() => setHash(location.hash));
+        window.scrollTo(0, 0);
+      };
+      if (document.startViewTransition && !paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(update);
+      } else {
+        update();
+      }
     };
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
