@@ -259,6 +259,10 @@
   .public-site :is(.entry-bottle-links, .entry-cocktail-links:not([data-compact])) { display: none; }
   .public-site .entry-cocktail-links[data-compact] { display: flex; }
 }
+@media (max-width: 360px) {
+  .public-site .entry-pill-row { --shortcut-gap: 3px; }
+  .public-site .entry-pills a { padding-inline: 4px; }
+}
 .public-site .search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .public-site header.site-header {
