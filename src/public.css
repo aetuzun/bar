@@ -255,9 +255,7 @@
   .public-site .entry-pills { margin-block-end: clamp(18px, 4svh, 32px); }
   .public-site .entry-pill-row { --shortcut-size: 34px; }
   .public-site .entry-cocktail-links { min-width: 0; }
-  .public-site :is(.entry-bottle-links, .entry-cocktail-links a:nth-child(n + 3)) {
-    display: none;
-  }
+  .public-site .entry-bottle-links { display: none; }
   .public-site .entry-cocktail-links a {
     display: block;
     flex: 1 1 auto;
