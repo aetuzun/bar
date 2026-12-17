@@ -174,6 +174,7 @@
 }
 .public-site .entry-shortcut-track::-webkit-scrollbar { display: none; }
 .public-site :is(.entry-bottle-links, .entry-cocktail-links) { display: flex; gap: var(--shortcut-gap); }
+.public-site .entry-cocktail-links[data-compact] { display: none; }
 .public-site .entry-pill-row:has(.entry-search[data-open="true"]) :is(.entry-shortcut-track, .all-recipes) { visibility: hidden; }
 .public-site .entry-pills a, .public-site .entry-search {
   min-height: var(--shortcut-size);
@@ -253,18 +254,10 @@
   .public-site .featured-drink { --art-size: min(100%, clamp(175px, 36svh, 310px)); }
   .public-site .entry-copy h1 { font-size: clamp(2.1rem, 10.2vw, 3.25rem); }
   .public-site .entry-pills { margin-block-end: clamp(18px, 4svh, 32px); }
-  .public-site .entry-pills a { padding-inline: 6px; }
-  .public-site .entry-pill-row { --shortcut-size: 34px; }
-  .public-site .entry-cocktail-links { min-width: 0; }
-  .public-site .entry-bottle-links { display: none; }
-  .public-site .entry-cocktail-links a {
-    display: block;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    line-height: calc(var(--shortcut-size) - 2px);
-    text-overflow: ellipsis;
-  }
+  .public-site .entry-pills a { padding-inline: 6px; font-size: .75rem; }
+  .public-site .entry-pill-row { --shortcut-size: 30px; }
+  .public-site :is(.entry-bottle-links, .entry-cocktail-links:not([data-compact])) { display: none; }
+  .public-site .entry-cocktail-links[data-compact] { display: flex; }
 }
 .public-site .search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

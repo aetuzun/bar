@@ -158,7 +158,9 @@ function landing() {
   });
   const first = featured[0];
   const bottles = bottleShortcuts.map(([name]) => `<a href="./recipes/?q=${encodeURIComponent(name)}">${escape(name)}</a>`);
-  const cocktails = publicRecipes.map(({recipe, slug}) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`);
+  const cocktailLink = ({recipe, slug}: Entry) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`;
+  const cocktails = publicRecipes.map(cocktailLink);
+  const compactCocktails = publicRecipes.filter(({recipe}) => recipe.name.length <= 8).map(cocktailLink);
   return `<a class="skip-link" href="#main-content">Skip to content</a>
     <main class="entry-page" id="main-content">
       <section class="entry-poster" aria-label="The Home Bar">
@@ -185,12 +187,14 @@ function landing() {
               <div class="entry-shortcut-track">
                 <div class="entry-bottle-links">${bottles.slice(0, 3).join("")}</div>
                 <div class="entry-cocktail-links">${cocktails.slice(0, 3).join("")}</div>
+                <div class="entry-cocktail-links" data-compact>${compactCocktails.slice(0, 3).join("")}</div>
               </div>
               <a class="all-recipes" href="./recipes/">All recipes</a>
             </div>
           </nav>
           <template id="bottle-shortcuts">${bottles.join("")}</template>
           <template id="cocktail-shortcuts">${cocktails.join("")}</template>
+          <template id="compact-cocktail-shortcuts">${compactCocktails.join("")}</template>
         ${footer("./")}
       </section>
     </main>`;

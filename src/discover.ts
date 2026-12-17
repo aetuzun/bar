@@ -118,7 +118,7 @@ if (feature && featureLink && feature.dataset.selection) {
 
 const shortcuts = document.querySelector(".entry-pills");
 const bottleLinks = shortcuts?.querySelector(".entry-bottle-links");
-const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links");
+const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links:not([data-compact])");
 if (shortcuts && bottleLinks && cocktailLinks) {
   const featuredLinks = (id: string) => {
     const template = document.querySelector<HTMLTemplateElement>(id);
@@ -140,6 +140,8 @@ if (shortcuts && bottleLinks && cocktailLinks) {
     } catch { /* The random selection still works without storage. */ }
     bottleLinks.replaceChildren(...chosen.slice(0, 3));
     cocktailLinks.replaceChildren(...chosen.slice(3));
+    const compactCocktails = featuredLinks("#compact-cocktail-shortcuts");
+    shortcuts.querySelector(".entry-cocktail-links[data-compact]")?.replaceChildren(...compactCocktails.slice(0, 3));
     shortcuts.classList.add("shortcuts-enter");
   }
 }
