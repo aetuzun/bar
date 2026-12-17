@@ -102,6 +102,9 @@
   height: 100%;
   background: url("/images/featured-cocktails.jpg") var(--plate-x, 0%) var(--plate-y, 0%) / 300% 200% no-repeat;
   mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, #000 5% 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 5% 95%, transparent);
+  mask-composite: intersect;
 }
 .public-site [data-drink="martini"] { --plate-x: 50%; }
 .public-site [data-drink="highball"] { --plate-x: 100%; }
