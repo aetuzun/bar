@@ -243,8 +243,6 @@
 .public-site .public-recipe-note p { max-width: 60ch; line-height: 1.5; margin-block: 5px 0; }
 @media (max-width: 650px) {
   .public-site { --width: calc(100% - 36px); }
-  .public-site .header-inner { min-height: 64px; }
-  .public-site .header-inner .brand { font-size: 1.43rem; }
   .public-site .catalog-toolbar:has(.stock-search-control[data-open="true"]) { padding-inline-end: 44px; }
   .public-site .catalog-toolbar:has(.stock-search-control[data-open="true"]) .filters { visibility: hidden; }
 }
@@ -286,5 +284,9 @@
 .public-site .header-inner .brand-dot { margin-inline: .085em .10em; }
 .public-site .site-header[data-compact="true"] .brand-dot { margin-inline: .115em .07em; }
 .public-site .header-inner .entry-open:hover { text-decoration: none; }
+@media (max-width: 650px) {
+  .public-site .header-inner { min-height: 64px; }
+  .public-site .header-inner .brand { font-size: 1.43rem; }
+}
 .public-site:not([data-page="home"]) { display: flex; flex-direction: column; min-height: 100svh; }
 .public-site:not([data-page="home"]) > main { flex: 1; }
