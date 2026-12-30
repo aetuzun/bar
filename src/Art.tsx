@@ -7,6 +7,8 @@ const plates = import.meta.glob<string>("./plates/*.svg", { query: "?raw", impor
 export function Illustration({ id }: { id: string }) {
   // These SVGs are bundled source assets. Scope their paint and clip IDs per card.
   const instance = useId();
+  const image = painting(id);
+  if (image) return <img className="glass painted" alt="" src={image} loading="lazy" />;
   const svg = plates[`./plates/${id}.svg`];
   if (!svg?.includes('class="art-')) {
     return <img className="glass" alt="" src={new URL(`./plates/${id}.svg`, import.meta.url).href} />;
@@ -23,6 +25,6 @@ export function Illustration({ id }: { id: string }) {
 
 export function Glass({ recipe }: { recipe: Recipe }) {
   const image = painting(recipe.id);
-  if (image) return <img className="glass painted" alt="" src={image} />;
+  if (image) return <img className="glass painted" alt="" src={image} loading="lazy" />;
   return <Illustration id={recipe.id.startsWith("custom-") ? cocktailIllustration(recipe.illustration) ?? "martini" : recipeArtId(recipe)} />;
 }

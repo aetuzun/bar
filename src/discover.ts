@@ -108,14 +108,19 @@ if (feature && featureLink && feature.dataset.selection) {
   const choices = drinks.filter(drink => drink.id !== previous);
   const requested = new URLSearchParams(window.location.search).get("drink");
   const drink = drinks.find(drink => drink.id === requested) ?? choices[Math.floor(Math.random() * choices.length)];
-  if (drink) {
+  const show = (drink: typeof drinks[number]) => {
     feature.dataset.drink = drink.id;
     const art = feature.querySelector<HTMLImageElement>(".featured-art");
     if (art) art.src = "./images/series-01/" + drink.id + ".webp";
     featureLink.textContent = drink.name;
     featureLink.href = drink.href;
     try { sessionStorage.setItem("bar-featured-drink", drink.id); } catch { /* This page only. */ }
-  }
+  };
+  if (drink) show(drink);
+  feature.querySelector(".featured-stage")?.addEventListener("click", () => {
+    const index = drinks.findIndex(d => d.id === feature.dataset.drink);
+    if (drinks.length) show(drinks[(index + 1) % drinks.length]);
+  });
 }
 
 const shortcuts = document.querySelector(".entry-pills");

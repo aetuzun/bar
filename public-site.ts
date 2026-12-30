@@ -124,7 +124,7 @@ function shell(content: string, root: string) {
 function artwork(entry: Entry, root: string) {
   const id = recipeArtId(entry.recipe);
   return `<div class="art"><img src="${root}${coverArt(entry).slice(1)}"
-    alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"></div>`;
+    alt="${painting(entry.id) || id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"></div>`;
 }
 
 const bottleShortcuts = [
@@ -142,7 +142,7 @@ function cards(entries: Entry[], root: string) {
     return `<article class="catalog-card" data-family="${escape(families[entry.id] ?? "")}"
       data-cocktail="${escape([entry.recipe.name, ingredients, ...aliases].join(" "))}">
       <a class="recipe-preview recipe-open" href="${root}recipes/${entry.slug}/" aria-label="View ${escape(entry.recipe.name)} recipe">
-        <div class="drink-art"><img class="glass" src="${root}${coverArt(entry).slice(1)}" alt="" width="320" height="320" loading="lazy"></div>
+        <div class="drink-art"><img class="glass" src="${root}${coverArt(entry).slice(1)}" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
         <div class="recipe-heading"><h2>${escape(entry.recipe.name)}</h2>
         <p class="flavor">${escape(entry.recipe.style)}</p><p class="composition">${escape(ingredients)}</p></div>
       </a>
@@ -170,8 +170,8 @@ function landing() {
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
         </div>
         <figure class="featured-drink" data-drink="${first.id}" data-selection="${escape(JSON.stringify(featured))}">
-          <div class="featured-stage" aria-hidden="true"><img class="featured-art" alt="" width="600" height="600" fetchpriority="high" src="./${painting(first.id)}"></div>
-          <figcaption><a class="featured-link" href="${first.href}">${escape(first.name)}</a></figcaption>
+          <button type="button" class="featured-stage" aria-label="Show next cocktail"><img class="featured-art" alt="" width="600" height="600" fetchpriority="high" src="./${painting(first.id)}"></button>
+          <figcaption aria-live="polite"><a class="featured-link" href="${first.href}">${escape(first.name)}</a></figcaption>
         </figure>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
             <div class="entry-pill-row">

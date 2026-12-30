@@ -83,6 +83,7 @@
   padding-block-start: clamp(9px, 1.4svh, 16px);
 }
 .public-site .featured-stage {
+  display: block; padding: 0; border: 0; cursor: pointer; appearance: none;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -106,7 +107,7 @@
 .public-site [data-drink="daiquiri"] { --glass-base: 91%; --glass-center: 47%; --shadow-width: 44%; }
 .public-site [data-drink="moscow-mule"] { --glass-base: 93%; --glass-center: 41%; }
 .public-site .art:has(img[src*="series-01"]) { background: transparent; }
-.public-site img[src*="series-01"] { mix-blend-mode: multiply; }
+.public-site img[src*="series-01"] { mix-blend-mode: multiply; filter: none; }
 .public-site .collection-copy { max-width: 58ch; margin: 18px 0 24px; font-size: 1.1rem; line-height: 1.48; }
 .public-site .collection-title { max-width: 19ch; font-size: clamp(2.4rem, 6vw, 5rem); text-wrap: balance; }
 .public-site .collection-links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin: 16px 0 24px; }
