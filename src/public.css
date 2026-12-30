@@ -278,5 +278,33 @@
 }
 .public-site:not([data-page="home"]) { display: flex; flex-direction: column; min-height: 100svh; }
 .public-site:not([data-page="home"]) > main { flex: 1; }
-.public-site .browse-guides summary { width: fit-content; min-height: 40px; cursor: pointer; font-weight: 600; }
-.public-site .browse-guides .collection-links { margin-top: 0; }
+
+.public-site :is(.collection-links, .related) { gap: 8px; }
+.public-site :is(.collection-links, .related) a {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 8px 14px;
+  border: 1px solid #c9c8c2; border-radius: var(--pill-radius); font-size: .925rem;
+  text-decoration: none; line-height: 1.3;
+}
+.public-site :is(.collection-links, .related) a:hover { border-color: currentColor; background: white; text-decoration: none; }
+.recipe-library main { padding-bottom: 88px; animation: none; }
+.browse-button:not([hidden]) {
+  position: fixed; z-index: 11; right: max(20px, env(safe-area-inset-right), (100% - var(--width)) / 2);
+  bottom: max(20px, env(safe-area-inset-bottom), var(--foot, 0px));
+  display: inline-flex; gap: 8px; align-items: center; height: 52px; padding: 0 18px 0 15px;
+  border-radius: var(--pill-radius); border: 1px solid #dad9d5; background: #f6f5f3;
+  color: var(--ink); font: inherit; font-weight: 650; box-shadow: 0 2px 12px #0003, 0 0 0 1px #ffffff80;
+  cursor: pointer;
+}
+body:has(#browse-dialog[open]) { overflow: hidden; }
+#browse-dialog {
+  width: min(420px,92vw); max-height: 85dvh; overflow: auto; overscroll-behavior: contain;
+  padding: 0 24px 22px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 16px;
+}
+#browse-dialog::backdrop { background: #27272265; }
+.browse-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; background: white; padding: 14px 0 8px; }
+.browse-head h2 { font-size: 1.85rem; letter-spacing: -.05em; }
+.browse-head button { background: none; border: 0; width: 44px; height: 44px; margin-right: -12px; cursor: pointer; display: grid; place-items: center; color: inherit; }
+#browse-dialog section { display: flex; flex-wrap: wrap; gap: 7px; }
+#browse-dialog h3 { width: 100%; margin: 14px 0 4px; font-size: 1rem; letter-spacing: -.025em; }
+#browse-dialog a { background: #f6f5f3; border: 1px solid #deddd8; border-radius: var(--pill-radius); padding: 11px 13px; line-height: 1.25; font-size: .91rem; text-decoration: none; }
+#browse-dialog a:hover { background: var(--ink); color: white; }

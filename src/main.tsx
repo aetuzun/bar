@@ -85,7 +85,7 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
               window.scrollTo(0, 0);
             }
           }}>
-          <Wordmark /><span className="visually-hidden">The Home Bar</span>
+          {!guest && <CocktailMark />}<Wordmark /><span className="visually-hidden">The Home Bar</span>
         </a>
         {!guest && (
           <nav aria-label="Primary">
@@ -117,6 +117,31 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
       )}
     </header>
   );
+}
+function CocktailMark() {
+  return <svg className="cocktail-mark" aria-hidden="true" viewBox="0 0 180 180">
+    <path fill="currentColor" d="M12 51h156l-72 73v29h32v12H52v-12h32v-29Z"/>
+    <circle fill="#ff3900" cx="143" cy="29" r="18"/>
+  </svg>;
+}
+
+function BarIntro() {
+  const [visible, setVisible] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (!visible) return;
+    const finish = () => setVisible(false);
+    const timeout = window.setTimeout(finish, 2200);
+    window.addEventListener("pointerdown", finish);
+    window.addEventListener("keydown", finish);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener("pointerdown", finish);
+      window.removeEventListener("keydown", finish);
+    };
+  }, [visible]);
+  return visible ? <div className="bar-intro" aria-hidden="true">
+    <div><CocktailMark /><strong><Wordmark /></strong></div>
+  </div> : null;
 }
 function ThanksgivingToast() {
   return <span className="people-sprite thanksgiving-toast" role="img"
@@ -1192,6 +1217,7 @@ function Manager({ route }: { route: string }) {
   return (
     <>
       <Header route={route} />
+      <BarIntro />
       <main id="main-content" tabIndex={-1}>
         {error && (
           <div className="save-warning" role="alert">

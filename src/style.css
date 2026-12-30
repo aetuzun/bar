@@ -1332,3 +1332,23 @@ main:focus, main h1:focus { outline: none; }
   .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: 0; }
 }
 .glass.painted, .app-recipe-grid .drink-art > .glass.painted { object-fit: contain; mix-blend-mode: multiply; filter: none; }
+
+.brand:has(.cocktail-mark) { display: inline-flex; align-items: center; gap: 6px; }
+.brand .cocktail-mark { width: 1.35em; height: 1.35em; }
+@media (max-width: 365px) {
+  .brand .cocktail-mark + .brand-letters { display: none; }
+  .brand:has(.cocktail-mark) { min-width: 44px; min-height: 44px; }
+}
+.bar-intro {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+  background: var(--paper); animation: intro-reveal 2s ease both;
+}
+.bar-intro > div { text-align: center; animation: intro-settle .5s ease-out both; }
+.bar-intro .cocktail-mark { width: 94px; height: 94px; }
+.bar-intro strong { display: block; margin-top: 10px; font-size: 1.6rem; letter-spacing: -.055em; }
+.bar-intro .brand-letters { justify-content: center; white-space: nowrap; }
+.bar-intro .brand-fold { animation: intro-fold .65s .72s ease-in-out forwards; }
+@keyframes intro-fold { to { grid-template-columns: 0fr; opacity: 0; } }
+@keyframes intro-reveal { 0%, 77% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes intro-settle { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .bar-intro { display: none; } }

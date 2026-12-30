@@ -94,8 +94,8 @@ function meta(page: Page, root: string) {
   <meta property="og:description" content="${escape(page.description)}">
   <meta property="og:url" content="${canonical}">
   ${page.image ? `<meta property="og:image" content="${origin + page.image}">` : ""}
-  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=3">
   ${schema}`;
 }
 
@@ -151,6 +151,11 @@ function cards(entries: Entry[], root: string) {
 }
 
 function landing() {
+  const rotation = ["negroni", "martini", "paloma", "daiquiri", "moscow-mule", "aperol-spritz", "espresso-martini"].map(id => {
+    const entry = publicRecipes.find(e => e.id === id);
+    if (!entry || !painting(id)) throw new Error("Missing featured drink " + id);
+    return { name: entry.recipe.name, href: "./recipes/" + entry.slug + "/", src: "./" + painting(id) };
+  });
   const bottles = bottleShortcuts.map(([name]) => `<a href="./recipes/?q=${encodeURIComponent(name)}">${escape(name)}</a>`);
   const cocktailLink = ({recipe, slug}: Entry) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`;
   const cocktails = publicRecipes.map(cocktailLink);
@@ -160,10 +165,10 @@ function landing() {
       <section class="entry-poster" aria-label="The Home Bar">
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
-          <p>Make a drink with what you have.<br>Build a menu to share with friends.</p>
+          <p>Make a drink with what you have.<br>Share it with friends.</p>
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
         </div>
-        <figure class="featured-drink">
+        <figure class="featured-drink" data-drinks="${escape(JSON.stringify(rotation))}">
           <div class="featured-stage"><img class="featured-art" alt="Watercolor Negroni with a twist of orange over a single ice cube" width="900" height="900" fetchpriority="high" src="./${painting("negroni")}"></div>
           <figcaption><a class="featured-link" href="./recipes/negroni/">Negroni</a></figcaption>
         </figure>
@@ -312,6 +317,28 @@ const collections = [
   ].map(([kind, intro]) => guide(kind.toLowerCase().replaceAll(" ", "-") + "-cocktails",
     kind + " cocktails", intro, "Every recipe here uses " + kind.toLowerCase() + ". Choose a drink to see quantities in ounces and millilitres.", withKinds(kind))),
 ];
+function browseOptions() {
+  const groups = [
+    ["By ingredient", [
+      ["gin-cocktails","Gin"], ["tequila-cocktails","Tequila"], ["bourbon-cocktails","Bourbon"],
+      ["vodka-cocktails","Vodka"], ["white-rum-cocktails","White rum"], ["campari-cocktails","Campari"],
+      ["gin-and-lime","Gin and lime"], ["cocktails-by-ingredient","More ingredients"],
+    ]],
+    ["Recipe collections", [
+      ["dinner-party-cocktails","Dinner party"], ["three-ingredient-cocktails","Three ingredients"],
+      ["what-can-i-make","What can I make?"],
+    ]],
+    ["Home bar guides", [
+      ["home-bar-essentials","Essential bottles"], ["cocktail-substitutions","Substitutions"],
+      ["cocktail-techniques","Techniques and glassware"],
+    ]],
+  ] as const;
+  return groups.map(([title, options]) => `<section><h3>${title}</h3>${options.map(([slug, label]) => {
+    if (!collections.some(group => group.slug === slug)) throw new Error("Unknown guide " + slug);
+    return `<a href="../guides/${slug}/">${escape(label)}</a>`;
+  }).join("")}</section>`).join("");
+}
+
 function collectionLinks(root: string, omit = "", entry?: Entry) {
   const links = collections.filter(g => g.slug !== omit && (!entry || g.entries.includes(entry)));
   return links.length ? `<nav class="collection-links" aria-label="Cocktail guides">${links.map(g =>
@@ -351,7 +378,16 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
 </head><body class="public-site${page === recipeIndex ? " recipe-library" : ""}">${content}</body></html>`);
       };
       write(recipeIndex, shell(`<div class="pagehead"><h1>Recipes</h1></div>
-        <details class="browse-guides"><summary>Browse by ingredient or occasion</summary>${collectionLinks("../")}</details>
+        <button class="browse-button" hidden type="button" aria-haspopup="dialog" aria-controls="browse-dialog">
+          <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h3m3 0h10M2 10h3m3 0h10M2 16h3m3 0h10"/></svg>Browse
+        </button>
+        <dialog id="browse-dialog" aria-labelledby="browse-title">
+          <div class="browse-head"><h2 id="browse-title">Browse recipes</h2>
+            <button type="button" aria-label="Close"><span class="search-close"></span></button>
+          </div>
+          ${browseOptions()}
+        </dialog>
+        <noscript>${collectionLinks("../")}</noscript>
         <div class="filter-bar catalog-toolbar stock-filter-bar" hidden>
           <div class="filters" role="group" aria-label="Cocktail families">
             ${["All", ...new Set(Object.values(families))].map(family =>

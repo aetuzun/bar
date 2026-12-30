@@ -187,3 +187,65 @@ document.querySelectorAll<HTMLImageElement>(".catalog-card .drink-art > img").fo
   if (image.complete && image.naturalWidth) paint();
   else image.addEventListener("load", paint, {once: true});
 });
+
+const feature = document.querySelector<HTMLElement>(".featured-drink");
+const caption = feature?.querySelector<HTMLAnchorElement>(".featured-link");
+const stage = feature?.querySelector<HTMLElement>(".featured-stage");
+if (feature?.dataset.drinks && stage && caption) {
+  const drinks: {name: string; src: string; href: string}[] = JSON.parse(feature.dataset.drinks);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let current = 0;
+  let timer = 0;
+  const active = () => !document.hidden && !motion.matches && !caption.matches(":focus, :hover");
+  const schedule = () => {
+    clearTimeout(timer);
+    if (active()) timer = window.setTimeout(rotate, 6000);
+  };
+  async function rotate() {
+    const next = (current + 1) % drinks.length;
+    const drink = drinks[next];
+    const image = new Image();
+    image.className = "featured-art";
+    image.alt = "Watercolor of " + drink.name;
+    image.src = drink.src;
+    try {
+      await image.decode();
+      if (!active()) return;
+      const fade = feature!.animate([{opacity:1}, {opacity:0}], {duration:320, easing:"ease-in", fill:"forwards"});
+      await fade.finished;
+      fade.cancel();
+      if (!active()) return;
+      stage!.replaceChildren(image);
+      caption!.textContent = drink.name;
+      caption!.href = drink.href;
+      feature!.animate([{opacity:0}, {opacity:1}], {duration:420, easing:"ease-out"});
+    } catch { /* Keep the current recipe if the artwork is unavailable. */ }
+    finally { current = next; schedule(); }
+  }
+  motion.addEventListener("change", schedule);
+  document.addEventListener("visibilitychange", schedule);
+  for (const type of ["focus", "blur", "mouseenter", "mouseleave"]) caption.addEventListener(type, schedule);
+  schedule();
+}
+
+const browse = document.querySelector<HTMLButtonElement>(".browse-button");
+const dialog = document.querySelector<HTMLDialogElement>("#browse-dialog");
+if (browse && dialog) {
+  browse.hidden = false;
+  browse.addEventListener("click", () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  dialog.querySelector("button")?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+  window.addEventListener("pagehide", () => dialog.close());
+  const footer = document.querySelector(".site-foot");
+  if (footer) new IntersectionObserver(([entry]) => {
+    browse.style.setProperty("--foot", entry.isIntersecting ? footer.clientHeight + 12 + "px" : "0px");
+  }).observe(footer);
+}
