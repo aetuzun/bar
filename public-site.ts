@@ -215,6 +215,14 @@ function recipePage(entry: Entry) {
     name: ingredientName(kind, unit), amount: measure(amount, unit),
   }));
   const steps = method(entry);
+  const note = recipeNotes[recipe.id] || entry.tip;
+  const kinds = new Set(recipe.ingredients.map(([kind]) => kind));
+  const related = publicRecipes.filter(other => other !== entry).map(other => ({
+    other,
+    score: other.recipe.ingredients.filter(([kind]) => kinds.has(kind)).length
+      + Number(families[other.id] === families[entry.id])
+      + Number(other.recipe.ingredients[0]?.[0] === recipe.ingredients[0]?.[0]),
+  })).sort((a, b) => b.score - a.score).slice(0, 5).map(item => item.other);
   const garnish = recipe.garnish !== "None" ? recipe.garnish : "";
   const page: Page = {
     title: `${recipe.name} Recipe | The Home Bar`,
@@ -252,11 +260,11 @@ function recipePage(entry: Entry) {
         <div class="actions"><a class="primary" href="${root}app.html#recipes">Find drinks for your bar</a></div>
       </section>
     </div>
-    ${recipeNotes[recipe.id] ? `<aside class="public-recipe-note" aria-label="Recipe notes">
-      ${recipeNotes[recipe.id] ? `<h2>At the bar</h2><p>${escape(recipeNotes[recipe.id])}</p>` : ""}
+    ${note ? `<aside class="public-recipe-note" aria-label="Recipe notes">
+      <h2>At the bar</h2><p>${escape(note)}</p>
     </aside>` : ""}
     </article>
-    <section class="section"><h2>More cocktails</h2><ul class="related">${publicRecipes.filter(other => other !== entry).slice(0, 5)
+    <section class="section"><h2>More cocktails</h2><ul class="related">${related
       .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root),
   };
 }

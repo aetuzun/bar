@@ -182,9 +182,18 @@ if (header) {
   updateHeader();
 }
 
-const poster = document.querySelector<HTMLElement>(".entry-poster");
-if (poster) {
-  try {
-    poster.toggleAttribute("data-motion-paused", sessionStorage.getItem("bar-motion-paused") === "true");
-  } catch { /* Session storage may be disabled. */ }
-}
+// Fade only intentional app entries. Keep native modified clicks and history.
+document.querySelectorAll<HTMLAnchorElement>('a[href*="app.html#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.altKey || event.shiftKey || link.target || !document.body.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    const fade = document.body.animate([{opacity: 1}, {opacity: 0}], {
+      duration: 190, easing: "ease-in-out", fill: "forwards",
+    });
+    window.addEventListener("pageshow", () => fade.cancel(), {once: true});
+    fade.finished.then(() => location.assign(link.href), () => fade.cancel());
+    window.setTimeout(() => fade.cancel(), 1200);
+  });
+});

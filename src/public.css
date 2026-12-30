@@ -2,7 +2,7 @@
 @import "./site-controls.css";
 @import "./recipe-layout.css";
 
-.public-site { margin: 0; }
+.public-site { margin: 0; --paper: #f8f8f5; --card: white; background: var(--paper); }
 .public-site * { box-sizing: border-box; }
 .public-site :is(h1, h2, p, ul, ol, dl, dd, figure) { margin: 0; }
 .public-site a { color: inherit; text-underline-offset: .22em; }
@@ -238,7 +238,7 @@
 }
 .public-site .catalog-toolbar button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .public-site.recipe-library { --width: var(--app-width); }
-.public-site .app-recipe-grid .recipe-open { height: 100%; text-decoration: none; grid-template-areas: "art" "head"; grid-template-rows: auto 1fr; }
+.public-site .app-recipe-grid .recipe-open { height: 100%; text-decoration: none; grid-template-areas: "art head"; grid-template-rows: 1fr; }
 .public-site .app-recipe-grid .recipe-heading h2 { color: inherit; }
 .public-site .catalog-empty { margin-top: 14px; color: var(--muted); font-size: .87rem; }
 .public-site .public-recipe-note { padding-block: 14px; border-bottom: 1px solid var(--line); }

@@ -31,13 +31,9 @@ import {
 } from "./store";
 import { Glass, Illustration } from "./Art";
 import { Backup, downloadData } from "./Backup";
-import { copyright, footerLinks, motionPath } from "./site-controls";
+import { copyright, footerLinks } from "./site-controls";
 import "./style.css";
 
-try {
-  if (sessionStorage.getItem("bar-motion-paused") === "true") document.documentElement.setAttribute("data-paused", "");
-} catch { /* Session storage may be disabled. */ }
-const paused = () => document.documentElement.hasAttribute("data-paused");
 const libraryRecipe = (id: string) => recipes.find(r => r.id === id);
 const tabs = ["Bar", "Recipes", "Menu"] as const;
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
@@ -61,17 +57,14 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
     update();
     return () => window.removeEventListener("scroll", update);
   }, [route]);
-  const [intro, setIntro] = useState(() => guest && !paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [intro, setIntro] = useState(() => guest && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     if (!intro) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => setIntro(false);
-    const stopIfPaused = () => { if (paused()) stop(); };
-    window.addEventListener("bar-motion-change", stopIfPaused);
     motion.addEventListener("change", stop);
     if (motion.matches) stop();
     return () => {
-      window.removeEventListener("bar-motion-change", stopIfPaused);
       motion.removeEventListener("change", stop);
     };
   }, [intro]);
@@ -125,50 +118,9 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
     </header>
   );
 }
-const introKey = "the-home-bar.intro.v1";
-let introSeen = false;
-function BarIntro() {
-  const [visible, setVisible] = useState(() => {
-    if (introSeen || paused() || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    try { return !sessionStorage.getItem(introKey); } catch { return true; }
-  });
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    introSeen = true;
-    try { sessionStorage.setItem(introKey, "1"); } catch { /* Use the in-memory flag. */ }
-    if (!visible) return;
-    const finish = () => setVisible(false);
-    const foldTimer = window.setTimeout(() => setCompact(true), 1300);
-    const timer = window.setTimeout(finish, 3600);
-    window.addEventListener("pointerdown", finish, { once: true });
-    window.addEventListener("keydown", finish, { once: true });
-    return () => {
-      clearTimeout(foldTimer);
-      clearTimeout(timer);
-      window.removeEventListener("pointerdown", finish);
-      window.removeEventListener("keydown", finish);
-    };
-  }, [visible]);
-  return visible ? <div className="bar-intro" data-compact={compact} aria-hidden="true">
-    <div><Illustration id="martini" /><strong><Wordmark /></strong></div>
-  </div> : null;
-}
 function ThanksgivingToast() {
   return <span className="people-sprite thanksgiving-toast" role="img"
     aria-label="A host and a turkey clink glasses. Gobble, gobble. Cheers!" />;
-}
-
-function MotionControl() {
-  const [paused, setPaused] = useState(() => document.documentElement.hasAttribute("data-paused"));
-  const label = paused ? "Resume animations" : "Pause animations";
-  return <button type="button" className="motion-control" aria-label={label} title={label} aria-pressed={paused} onClick={() => {
-    document.documentElement.toggleAttribute("data-paused", !paused);
-    setPaused(!paused);
-    try { sessionStorage.setItem("bar-motion-paused", String(!paused)); } catch { /* This page only. */ }
-    window.dispatchEvent(new Event("bar-motion-change"));
-  }}><svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={motionPath(paused)} />
-  </svg></button>;
 }
 
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
@@ -199,7 +151,7 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
         {footerLinks.map(([label, path, id]) => (
           <a key={id} href={"./" + path} aria-current={page === id ? "page" : undefined}>{label}</a>
         ))}
-        <MotionControl />
+
       </nav>}
     </div>
   </footer>;
@@ -931,7 +883,7 @@ function GuestList({
   );
   return (
     <>
-      <div className="pagehead motion-head"><h1>{title}</h1><MotionControl /></div>
+      <div className="pagehead motion-head"><h1>{title}</h1></div>
       {filters}
       <div className="guest-list">
         {menuSections(visible, id => pours[Number(id.slice(1))]).map(section => <section className="menu-section" key={section.name}>
@@ -1267,7 +1219,7 @@ function Manager({ route }: { route: string }) {
                 restore: current => ({ ...current, draft, title, footer, scene }) });
             }} />
         ) : (
-          <><BarIntro /><Bar showExample={bar.example && state === bar.state} state={state} update={update} /><Backup state={state} problem={error} restore={restore} /></>
+          <Bar showExample={bar.example && state === bar.state} state={state} update={update} />
         )}
         {removal?.route === route && <div className="stock-notice" data-undo="true">
           <span role="status">{removal.message}</span>
@@ -1277,6 +1229,7 @@ function Manager({ route }: { route: string }) {
           }}>Undo</button>
         </div>}
       </main>
+      <Backup state={state} problem={error} restore={restore} />
       <Footer />
     </>
   );
@@ -1313,18 +1266,16 @@ function useLoopingScroll(enabled: boolean) {
     const updateMotion = () => {
       cancelAnimationFrame(frame);
       previousTime = 0;
-      if (inView && !motion.matches && !paused()) frame = requestAnimationFrame(advance);
+      if (inView && !motion.matches) frame = requestAnimationFrame(advance);
     };
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       updateMotion();
     });
     observer.observe(scroller);
-    window.addEventListener("bar-motion-change", updateMotion);
     motion.addEventListener("change", updateMotion);
     return () => {
       observer.disconnect();
-      window.removeEventListener("bar-motion-change", updateMotion);
       motion.removeEventListener("change", updateMotion);
       cancelAnimationFrame(frame);
     };
@@ -1392,7 +1343,7 @@ function App() {
     if (previousHash.current !== hash && heading instanceof HTMLElement) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      if (!paused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         main?.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
       }
     }

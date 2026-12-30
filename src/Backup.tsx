@@ -35,15 +35,19 @@ export function Backup({ state, restore, problem }: {
       setBusy(false);
     }
   }
-  return <section className="bar-backup" aria-label="Bar data">
-    <p className="storage-note">{problem ? "Changes in this tab may be temporary." : "Saved in this browser only."} Use a backup to move your bar to another device.</p>
-    <button className="collection-action" onClick={() => downloadData(backupText(state))}>Download backup</button>
-    <button className="collection-action" disabled={busy} onClick={() => input.current?.click()}>Restore backup</button>
-    <input hidden ref={input} type="file" accept=".json,application/json" onChange={event => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (file) void choose(file);
-    }} />
-    {message && <p role="alert">{message}</p>}
-  </section>;
+  return <details className="bar-backup">
+    <summary>Account settings</summary>
+    <div className="backup-options">
+      <h2>Bar data</h2>
+      <p className="storage-note">{problem ? "Changes in this tab may be temporary." : "Saved in this browser only."} Use a backup to move your bar to another device.</p>
+      <button className="collection-action" onClick={() => downloadData(backupText(state))}>Download backup</button>
+      <button className="collection-action" disabled={busy} onClick={() => input.current?.click()}>Restore backup</button>
+      <input hidden ref={input} type="file" accept=".json,application/json" onChange={event => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) void choose(file);
+      }} />
+      {message && <p role="alert">{message}</p>}
+    </div>
+  </details>;
 }
