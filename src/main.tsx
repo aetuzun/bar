@@ -620,10 +620,10 @@ function RecipeSheet({ r, dialog, edit, onClose }: {
               <span>{measure(Number((amount * servings).toPrecision(12)), unit)}</span>
             </li>
           ))}
-          <li>
+          {r.id !== "kir" && <li>
             <span>Ice</span>
             <span>As needed</span>
-          </li>
+          </li>}
         </ul>
       </section>
       <section className="method">

@@ -99,19 +99,18 @@
   transform: translate(-50%, -50%);
   background: radial-gradient(ellipse, #3932242c, transparent 72%);
 }
-.public-site .featured-art {
-  width: 100%;
-  height: 100%;
-  background: url("/images/featured-cocktails.jpg") var(--plate-x, 0%) var(--plate-y, 0%) / 300% 200% no-repeat;
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(to right, transparent, #000 5% 95%, transparent),
-    linear-gradient(to bottom, transparent, #000 5% 95%, transparent);
-  mask-composite: intersect;
-}
-.public-site [data-drink="martini"] { --plate-x: 50%; --glass-base: 92%; --glass-center: 48%; --shadow-width: 42%; }
-.public-site [data-drink="highball"] { --plate-x: 100%; --glass-base: 92.5%; --glass-center: 49%; --shadow-width: 45%; }
-.public-site [data-drink="daiquiri"] { --plate-y: 100%; --glass-base: 91%; --glass-center: 50%; --shadow-width: 48%; }
-.public-site [data-drink="moscow-mule"] { --plate-x: 50%; --plate-y: 100%; --glass-base: 88%; --glass-center: 42%; }
+.public-site .featured-art { width: 100%; height: 100%; display: block; mix-blend-mode: multiply; }
+.public-site [data-drink="negroni"] { --glass-base: 89%; --glass-center: 50%; --shadow-width: 56%; }
+.public-site [data-drink="martini"] { --glass-base: 94%; --glass-center: 50%; --shadow-width: 42%; }
+.public-site [data-drink="highball"] { --glass-base: 97%; --glass-center: 50%; --shadow-width: 43%; }
+.public-site [data-drink="daiquiri"] { --glass-base: 91%; --glass-center: 47%; --shadow-width: 44%; }
+.public-site [data-drink="moscow-mule"] { --glass-base: 93%; --glass-center: 41%; }
+.public-site .art:has(img[src*="series-01"]) { background: transparent; }
+.public-site img[src*="series-01"] { mix-blend-mode: multiply; }
+.public-site .collection-copy { max-width: 58ch; margin: 18px 0 24px; font-size: 1.1rem; line-height: 1.48; }
+.public-site .collection-title { max-width: 19ch; font-size: clamp(2.4rem, 6vw, 5rem); text-wrap: balance; }
+.public-site .collection-links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin: 16px 0 24px; }
+.public-site .collection-links a { display: inline-flex; align-items: center; min-height: 40px; text-decoration-thickness: 1px; }
 .public-site :is(.featured-link, .entry-open, .entry-pills a) { text-align: center; }
 .public-site .featured-link {
   display: inline-flex;
@@ -283,3 +282,5 @@
 }
 .public-site:not([data-page="home"]) { display: flex; flex-direction: column; min-height: 100svh; }
 .public-site:not([data-page="home"]) > main { flex: 1; }
+.public-site .browse-guides summary { width: fit-content; min-height: 40px; cursor: pointer; font-weight: 600; }
+.public-site .browse-guides .collection-links { margin-top: 0; }

@@ -110,6 +110,8 @@ if (feature && featureLink && feature.dataset.selection) {
   const drink = drinks.find(drink => drink.id === requested) ?? choices[Math.floor(Math.random() * choices.length)];
   if (drink) {
     feature.dataset.drink = drink.id;
+    const art = feature.querySelector<HTMLImageElement>(".featured-art");
+    if (art) art.src = "./images/series-01/" + drink.id + ".webp";
     featureLink.textContent = drink.name;
     featureLink.href = drink.href;
     try { sessionStorage.setItem("bar-featured-drink", drink.id); } catch { /* This page only. */ }

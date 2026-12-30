@@ -123,7 +123,7 @@
   .filter-bar .filters { gap: 18px; }
   .app-recipe-grid .recipe-preview { row-gap: 6px; }
 }
-@media (max-width: 620px) {
+@media (max-width: 740px) {
   .app-recipe-grid { grid-template-columns: minmax(0, 1fr); }
   .app-recipe-grid { gap: 8px; }
   .app-recipe-grid .recipe-preview { padding-inline: 8px; }

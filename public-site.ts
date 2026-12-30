@@ -1,11 +1,11 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { families, measure, recipes, recipeArtId, recipeNotes } from "./src/data";
+import { painting, featuredIds, families, measure, recipes, recipeArtId, recipeNotes } from "./src/data";
 import { copyright, footerLinks } from "./src/site-controls";
 
 const origin = "https://thehome.bar";
-const homeUpdated = "2026-12-16";
+const homeUpdated = "2026-12-30";
 const firstRecipes = [
   { id: "negroni", slug: "negroni", glass: "Rocks glass", style: "Stirred", minutes: 4,
     description: "Make an equal-parts Negroni with gin, Campari, and sweet vermouth, served over ice with an orange twist.",
@@ -37,18 +37,18 @@ const publicRecipes: Entry[] = [
   ...recipes.filter(recipe => !firstRecipes.some(entry => entry.id === recipe.id)).map(recipe => ({
     id: recipe.id, slug: recipe.id, recipe, minutes: 5,
     glass: ({rocks: "Rocks glass", tall: "Tall glass", coupe: "Coupe", martini: "Cocktail glass", flute: "Flute", spritz: "Wine glass"} as Record<string, string>)[recipe.glass] ?? "Cocktail glass",
-    style: /shake/i.test(recipe.steps) ? "Shaken" : /stir/i.test(recipe.steps) ? "Stirred" : "Built",
+    style: /shake/i.test(recipe.steps) ? "Shaken" : recipe.id === "queens-park-swizzle" ? "Swizzled" : /stir.*strain/i.test(recipe.steps) ? "Stirred" : "Built",
     description: recipe.name + " recipe with " + recipe.ingredients.slice(0, 3).map(([kind]) => kind).join(", ") + ".",
     tip: recipeNotes[recipe.id] ?? "",
   })),
 ];
-const coverArt = (entry: Entry) => "/images/cocktails/" + recipeArtId(entry.recipe) + ".svg";
+const coverArt = (entry: Entry) => "/" + (painting(entry.id) ?? "images/cocktails/" + recipeArtId(entry.recipe) + ".svg");
 type Page = { title: string; description: string; path: string; image?: string; schema?: object };
 const home: Page = {
   title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
-  description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 60 cocktail recipes, and share a guest menu by link or QR code.",
+  description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 100 cocktail recipes, and share a guest menu by link or QR code.",
   path: "/",
-  image: "/images/negroni-poster.jpg",
+  image: "/images/series-01/negroni.webp",
   schema: {
     "@context": "https://schema.org",
     "@graph": [
@@ -62,10 +62,10 @@ const home: Page = {
   },
 };
 const recipeIndex: Page = {
-  title: "60 Cocktail Recipes | Find Cocktails by Ingredient | The Home Bar",
+  title: "100 Cocktail Recipes | Find Cocktails by Ingredient | The Home Bar",
   description: "Search cocktail recipes by name or ingredient. Get measurements in ounces and millilitres, mixing instructions, and tips for your home bar.",
   path: "/recipes/",
-  image: "/images/cocktails/negroni.svg",
+  image: "/images/series-01/negroni.webp",
   schema: {
     "@context": "https://schema.org", "@type": "ItemList",
     name: "The Home Bar cocktail recipes",
@@ -123,7 +123,7 @@ function shell(content: string, root: string) {
 
 function artwork(entry: Entry, root: string) {
   const id = recipeArtId(entry.recipe);
-  return `<div class="art"><img src="${root}images/cocktails/${id}.svg"
+  return `<div class="art"><img src="${root}${coverArt(entry).slice(1)}"
     alt="${id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"></div>`;
 }
 
@@ -142,7 +142,7 @@ function cards(entries: Entry[], root: string) {
     return `<article class="catalog-card" data-family="${escape(families[entry.id] ?? "")}"
       data-cocktail="${escape([entry.recipe.name, ingredients, ...aliases].join(" "))}">
       <a class="recipe-preview recipe-open" href="${root}recipes/${entry.slug}/" aria-label="View ${escape(entry.recipe.name)} recipe">
-        <div class="drink-art"><img class="glass" src="${root}images/cocktails/${recipeArtId(entry.recipe)}.svg" alt="" width="320" height="320" loading="lazy"></div>
+        <div class="drink-art"><img class="glass" src="${root}${coverArt(entry).slice(1)}" alt="" width="320" height="320" loading="lazy"></div>
         <div class="recipe-heading"><h2>${escape(entry.recipe.name)}</h2>
         <p class="flavor">${escape(entry.recipe.style)}</p><p class="composition">${escape(ingredients)}</p></div>
       </a>
@@ -151,7 +151,7 @@ function cards(entries: Entry[], root: string) {
 }
 
 function landing() {
-  const featured = ["negroni", "martini", "highball", "daiquiri", "moscow-mule"].map(id => {
+  const featured = featuredIds.map(id => {
     const entry = publicRecipes.find(recipe => recipe.id === id);
     if (!entry) throw new Error("Missing featured cocktail: " + id);
     return { id, name: entry.recipe.name, href: `./recipes/${entry.slug}/` };
@@ -170,7 +170,7 @@ function landing() {
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
         </div>
         <figure class="featured-drink" data-drink="${first.id}" data-selection="${escape(JSON.stringify(featured))}">
-          <div class="featured-stage" aria-hidden="true"><div class="featured-art"></div></div>
+          <div class="featured-stage" aria-hidden="true"><img class="featured-art" alt="" width="600" height="600" fetchpriority="high" src="./${painting(first.id)}"></div>
           <figcaption><a class="featured-link" href="${first.href}">${escape(first.name)}</a></figcaption>
         </figure>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
@@ -236,7 +236,7 @@ function recipePage(entry: Entry) {
       author: {"@type": "Organization", name: "The Home Bar"},
       prepTime: `PT${entry.minutes}M`, totalTime: `PT${entry.minutes}M`,
       recipeYield: "1 cocktail", recipeCategory: "Cocktail",
-      recipeIngredient: [...ingredients.map(item => `${item.amount} ${item.name}`), "Ice", ...(garnish ? [garnish + " (garnish)"] : [])],
+      recipeIngredient: [...ingredients.map(item => `${item.amount} ${item.name}`), ...(entry.id === "kir" ? [] : ["Ice"]), ...(garnish ? [garnish + " (garnish)"] : [])],
       recipeInstructions: steps.map(step => ({"@type": "HowToStep", text: step})),
     },
   };
@@ -253,7 +253,7 @@ function recipePage(entry: Entry) {
     <div class="recipe-body">
       <section><h2>Ingredients</h2>
         <ul class="ingredients">${ingredients.map(item => `<li><span>${escape(item.name)}</span><small>${escape(item.amount)}</small></li>`).join("")}
-        <li><span>Ice</span></li>${garnish ? `<li><span>${escape(garnish)}</span><small>Garnish</small></li>` : ""}</ul>
+        ${entry.id === "kir" ? "" : "<li><span>Ice</span></li>"}${garnish ? `<li><span>${escape(garnish)}</span><small>Garnish</small></li>` : ""}</ul>
       </section>
       <section><h2>How to make it</h2>
         <ol class="method">${steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
@@ -264,9 +264,64 @@ function recipePage(entry: Entry) {
       <h2>At the bar</h2><p>${escape(note)}</p>
     </aside>` : ""}
     </article>
+    ${collectionLinks("../../", "", entry)}
     <section class="section"><h2>More cocktails</h2><ul class="related">${related
       .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root),
   };
+}
+
+function guide(slug: string, name: string, intro: string, advice: string, matches: (e: Entry) => boolean) {
+  const entries = publicRecipes.filter(matches);
+  if (!entries.length) throw new Error("Empty guide " + slug);
+  return { slug, name, intro, advice, entries };
+}
+const withKinds = (...kinds: string[]) => (e: Entry) =>
+  kinds.every(k => e.recipe.ingredients.some(([kind]) => kind === k));
+const picks = (...ids: string[]) => (e: Entry) => ids.includes(e.id);
+const collections = [
+  guide("what-can-i-make", "What cocktails can I make with what I have?",
+    "With a spirit and a citrus fruit, start with a sour. With soda, try a highball. With vermouth, look for a stirred drink.",
+    "Open your home bar, add your bottles and mixers, then choose Ready now under Recipes. Missing 1 shows what one more ingredient would unlock. These short recipes are a good starting point.",
+    e => e.recipe.ingredients.length <= 3),
+  guide("gin-and-lime", "Cocktails with gin and lime",
+    "For a dry, sparkling drink, choose a Gin Rickey. For a shorter drink with a touch of sugar, shake a Bennett. For equal parts gin, lime and two liqueurs, try a Last Word.",
+    "For a longer drink, fill the glass with ice before adding soda. For the shaken drinks, chill the coupe while you measure.", withKinds("Gin", "Lime")),
+  guide("three-ingredient-cocktails", "Three-ingredient cocktails",
+    "A Negroni uses equal parts gin, Campari and sweet vermouth. A Daiquiri starts with rum and balances fresh lime with syrup.",
+    "Each drink below uses three measured ingredients, excluding ice and garnish. Stir spirit-forward drinks and shake fresh citrus with ice.", e => e.recipe.ingredients.length === 3),
+  guide("home-bar-essentials", "Essential bottles for a home bar",
+    "Start with a drink you already like. Gin, Campari and sweet vermouth make a Negroni. Add bourbon for a Boulevardier or soda for an Americano.",
+    "If you prefer fresh citrus, start with white rum, limes and syrup for a Daiquiri. Mint and soda turn that shopping list into a Mojito kit.",
+    picks("negroni","americano","boulevardier","daiquiri","mojito","gin-rickey")),
+  guide("dinner-party-cocktails", "Cocktails for a dinner party",
+    "Offer a sparkling aperitif and a stirred drink. A spritz is quick to build in the glass, while a Negroni can be measured ahead.",
+    "For four Negronis, mix 120 ml each of gin, Campari and sweet vermouth. Chill the mixture, then stir each 90 ml serving with ice. Add bubbles to spritzes only as guests arrive.",
+    picks("negroni","aperol-spritz","bicicletta","americano","hugo","negroni-sbagliato")),
+  guide("cocktail-substitutions", "Cocktail ingredient substitutions",
+    "Out of gin for a Negroni? Use bourbon for a Boulevardier or prosecco for a Sbagliato. If you have dry vermouth and rye, make an Old Pal.",
+    "Keep the bitter component steady and change one ingredient at a time. Stir the whiskey versions with ice. Pour sparkling wine last to preserve its bubbles.",
+    picks("negroni","boulevardier","old-pal","negroni-sbagliato")),
+  guide("cocktail-techniques", "Cocktail techniques and glassware",
+    "Stir a Martini with ice and strain into a chilled stemmed glass. Shake a Daiquiri to aerate the juice and strain into a coupe.",
+    "A rocks glass leaves room for one large cube. A tall highball holds ice and a carbonated mixer. Add the mixer after shaking or stirring the other ingredients.",
+    picks("martini","daiquiri","old-fashioned","highball","tom-collins")),
+  guide("cocktails-by-ingredient", "Cocktails by ingredient",
+    "Pick a base spirit, then check what else is on the shelf. A single mixer can be enough for a tall drink.",
+    "Browse the ingredient links below or search All recipes for any bottle, mixer or citrus fruit.", e => e.recipe.ingredients.length === 2),
+  ...[
+    ["Gin","Choose a Martini for a short, dry drink or a Collins for a long drink with lemon and soda."],
+    ["Tequila","Pair tequila with lime and soda for Ranch Water or add orange liqueur for a Margarita."],
+    ["Bourbon","Try a stirred Old Fashioned, a honeyed Gold Rush or a ginger-forward Kentucky Mule."],
+    ["Vodka","Use grapefruit for a Greyhound, cranberry for a Cape Codder or both for a Sea Breeze."],
+    ["White rum","A Daiquiri balances white rum, lime and sugar. For a longer drink add mint and soda."],
+    ["Campari","For a light, bubbly drink add soda. For deeper flavor, add sweet vermouth and gin."],
+  ].map(([kind, intro]) => guide(kind.toLowerCase().replaceAll(" ", "-") + "-cocktails",
+    kind + " cocktails", intro, "Every recipe here uses " + kind.toLowerCase() + ". Choose a drink to see quantities in ounces and millilitres.", withKinds(kind))),
+];
+function collectionLinks(root: string, omit = "", entry?: Entry) {
+  const links = collections.filter(g => g.slug !== omit && (!entry || g.entries.includes(entry)));
+  return links.length ? `<nav class="collection-links" aria-label="Cocktail guides">${links.map(g =>
+    `<a href="${root}guides/${g.slug}/">${escape(g.name)}</a>`).join("")}</nav>` : "";
 }
 
 const responsePolicy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
@@ -302,6 +357,7 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
 </head><body class="public-site${page === recipeIndex ? " recipe-library" : ""}">${content}</body></html>`);
       };
       write(recipeIndex, shell(`<div class="pagehead"><h1>Recipes</h1></div>
+        <details class="browse-guides"><summary>Browse by ingredient or occasion</summary>${collectionLinks("../")}</details>
         <div class="filter-bar catalog-toolbar stock-filter-bar" hidden>
           <div class="filters" role="group" aria-label="Cocktail families">
             ${["All", ...new Set(Object.values(families))].map(family =>
@@ -315,7 +371,8 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
           </form>
         </div>
         <p class="catalog-empty" role="status" hidden>No cocktails match.</p>
-        ${cards(publicRecipes, "../")}`, "../"), "../");
+        ${cards(publicRecipes, "../")}
+        `, "../"), "../");
       for (const entry of publicRecipes) {
         const {page, content} = recipePage(entry);
         write(page, content, "../../");
@@ -324,7 +381,19 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
         const id = recipeArtId(entry.recipe);
         copyFileSync(resolve(source, `src/plates/${id}.svg`), resolve(imageFolder, id + ".svg"));
       }
-      const sitemapPaths = ["/", "/recipes/", ...publicRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
+      for (const group of collections) {
+        const list = group.entries;
+        const page = { path: "/guides/" + group.slug + "/", title: group.name + " | The Home Bar",
+          description: group.intro, image: coverArt(list[0]),
+          schema: { "@context": "https://schema.org", "@type": "ItemList", name: group.name,
+            itemListElement: list.map((e, i) => ({"@type":"ListItem", position:i+1, name:e.recipe.name, url:origin+"/recipes/"+e.slug+"/"})) } };
+        write(page, shell(`<a class="back" href="../../recipes/">All recipes</a>
+          <div class="pagehead"><h1 class="collection-title">${escape(group.name)}</h1></div>
+          <p class="collection-copy">${escape(group.intro)}</p>
+          <p class="collection-copy">${escape(group.advice)}</p>
+          ${cards(list, "../../")}${collectionLinks("../../", group.slug)}`, "../../"), "../../");
+      }
+      const sitemapPaths = [...collections.map(g => "/guides/" + g.slug + "/"),"/", "/recipes/", ...publicRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
       writeFileSync(resolve(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapPaths.map(path => `  <url><loc>${origin + path}</loc>${path === "/" ? `<lastmod>${homeUpdated}</lastmod>` : ""}</url>`).join("\n")}

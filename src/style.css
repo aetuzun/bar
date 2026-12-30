@@ -1331,3 +1331,4 @@ main:focus, main h1:focus { outline: none; }
 @media (max-width: 500px) {
   .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: 0; }
 }
+.glass.painted { object-fit: contain; mix-blend-mode: multiply; }

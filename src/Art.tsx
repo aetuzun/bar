@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { useId } from "react";
-import { cocktailIllustration, recipeArtId, type Recipe } from "./data";
+import { painting, cocktailIllustration, recipeArtId, type Recipe } from "./data";
 
 const plates = import.meta.glob<string>("./plates/*.svg", { query: "?raw", import: "default", eager: true });
 
@@ -22,5 +22,7 @@ export function Illustration({ id }: { id: string }) {
 }
 
 export function Glass({ recipe }: { recipe: Recipe }) {
+  const image = painting(recipe.id);
+  if (image) return <img className="glass painted" alt="" src={image} />;
   return <Illustration id={recipe.id.startsWith("custom-") ? cocktailIllustration(recipe.illustration) ?? "martini" : recipeArtId(recipe)} />;
 }
