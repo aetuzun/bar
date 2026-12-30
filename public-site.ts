@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { painting, featuredIds, families, measure, recipes, recipeArtId, recipeNotes } from "./src/data";
+import { painting, families, measure, recipes, recipeArtId, recipeNotes } from "./src/data";
 import { copyright, footerLinks } from "./src/site-controls";
 
 const origin = "https://thehome.bar";
@@ -48,7 +48,7 @@ const home: Page = {
   title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
   description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 100 cocktail recipes, and share a guest menu by link or QR code.",
   path: "/",
-  image: "/images/series-01/negroni.webp",
+  image: "/images/negroni-gouache.webp",
   schema: {
     "@context": "https://schema.org",
     "@graph": [
@@ -65,7 +65,7 @@ const recipeIndex: Page = {
   title: "100 Cocktail Recipes | Find Cocktails by Ingredient | The Home Bar",
   description: "Search cocktail recipes by name or ingredient. Get measurements in ounces and millilitres, mixing instructions, and tips for your home bar.",
   path: "/recipes/",
-  image: "/images/series-01/negroni.webp",
+  image: "/images/negroni-gouache.webp",
   schema: {
     "@context": "https://schema.org", "@type": "ItemList",
     name: "The Home Bar cocktail recipes",
@@ -123,7 +123,7 @@ function shell(content: string, root: string) {
 
 function artwork(entry: Entry, root: string) {
   const id = recipeArtId(entry.recipe);
-  return `<div class="art"><img src="${root}${coverArt(entry).slice(1)}"
+  return `<div class="art" style="--silhouette:url('${root}${coverArt(entry).slice(1)}')"><img src="${root}${coverArt(entry).slice(1)}"
     alt="${painting(entry.id) || id === entry.id ? 'Illustration of a ' + escape(entry.recipe.name) : 'Glassware illustration'}" width="320" height="320"></div>`;
 }
 
@@ -151,12 +151,6 @@ function cards(entries: Entry[], root: string) {
 }
 
 function landing() {
-  const featured = featuredIds.map(id => {
-    const entry = publicRecipes.find(recipe => recipe.id === id);
-    if (!entry) throw new Error("Missing featured cocktail: " + id);
-    return { id, name: entry.recipe.name, href: `./recipes/${entry.slug}/` };
-  });
-  const first = featured[0];
   const bottles = bottleShortcuts.map(([name]) => `<a href="./recipes/?q=${encodeURIComponent(name)}">${escape(name)}</a>`);
   const cocktailLink = ({recipe, slug}: Entry) => `<a href="./recipes/${slug}/">${escape(recipe.name)}</a>`;
   const cocktails = publicRecipes.map(cocktailLink);
@@ -166,12 +160,12 @@ function landing() {
       <section class="entry-poster" aria-label="The Home Bar">
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
-          <p>Make a drink with what you have.</p>
+          <p>Make a drink with what you have.<br>Build a menu to share with friends.</p>
           <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
         </div>
-        <figure class="featured-drink" data-drink="${first.id}" data-selection="${escape(JSON.stringify(featured))}">
-          <button type="button" class="featured-stage" aria-label="Show next cocktail"><img class="featured-art" alt="" width="600" height="600" fetchpriority="high" src="./${painting(first.id)}"></button>
-          <figcaption aria-live="polite"><a class="featured-link" href="${first.href}">${escape(first.name)}</a></figcaption>
+        <figure class="featured-drink">
+          <div class="featured-stage"><img class="featured-art" alt="Watercolor Negroni with a twist of orange over a single ice cube" width="900" height="900" fetchpriority="high" src="./${painting("negroni")}"></div>
+          <figcaption><a class="featured-link" href="./recipes/negroni/">Negroni</a></figcaption>
         </figure>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
             <div class="entry-pill-row">

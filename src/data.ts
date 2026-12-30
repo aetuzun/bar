@@ -1076,9 +1076,8 @@ export const recipes: Recipe[] = [
     steps: "Pour cassis into a chilled wine glass. Add cold dry white wine gradually and stir gently. Serve without ice.", garnish: "None",
   },
 ];
-export const featuredIds = ["negroni", "martini", "highball", "daiquiri", "moscow-mule"];
 const paintedIds = new Set(recipes.map(r => r.id));
-export const painting = (id: string) => paintedIds.has(id) ? "images/series-01/" + id + ".webp" : null;
+export const painting = (id: string) => id === "negroni" ? "images/negroni-gouache.webp" : paintedIds.has(id) ? "images/series-01/" + id + ".webp" : null;
 export const demoMenu = ["negroni", "hugo", "old-fashioned", "martini"];
 export function availability(recipe: Recipe, items: Item[]) {
   const needed = recipe.ingredients.map(([kind]) => kind);

@@ -99,30 +99,6 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
   render();
 }
 
-const feature = document.querySelector<HTMLElement>(".featured-drink");
-const featureLink = feature?.querySelector<HTMLAnchorElement>(".featured-link");
-if (feature && featureLink && feature.dataset.selection) {
-  const drinks: Array<{ id: string; name: string; href: string }> = JSON.parse(feature.dataset.selection);
-  let previous: string | null = null;
-  try { previous = sessionStorage.getItem("bar-featured-drink"); } catch { /* Selection works without storage. */ }
-  const choices = drinks.filter(drink => drink.id !== previous);
-  const requested = new URLSearchParams(window.location.search).get("drink");
-  const drink = drinks.find(drink => drink.id === requested) ?? choices[Math.floor(Math.random() * choices.length)];
-  const show = (drink: typeof drinks[number]) => {
-    feature.dataset.drink = drink.id;
-    const art = feature.querySelector<HTMLImageElement>(".featured-art");
-    if (art) art.src = "./images/series-01/" + drink.id + ".webp";
-    featureLink.textContent = drink.name;
-    featureLink.href = drink.href;
-    try { sessionStorage.setItem("bar-featured-drink", drink.id); } catch { /* This page only. */ }
-  };
-  if (drink) show(drink);
-  feature.querySelector(".featured-stage")?.addEventListener("click", () => {
-    const index = drinks.findIndex(d => d.id === feature.dataset.drink);
-    if (drinks.length) show(drinks[(index + 1) % drinks.length]);
-  });
-}
-
 const shortcuts = document.querySelector(".entry-pills");
 const bottleLinks = shortcuts?.querySelector(".entry-bottle-links");
 const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links:not([data-compact])");
@@ -203,4 +179,11 @@ document.querySelectorAll<HTMLAnchorElement>('a[href*="app.html#"]').forEach(lin
     fade.finished.then(() => location.assign(link.href), () => fade.cancel());
     window.setTimeout(() => fade.cancel(), 1200);
   });
+});
+
+// Keep the texture mask from fetching offscreen images before lazy loading.
+document.querySelectorAll<HTMLImageElement>(".catalog-card .drink-art > img").forEach(image => {
+  const paint = () => image.parentElement?.style.setProperty("--silhouette", `url("${image.currentSrc || image.src}")`);
+  if (image.complete && image.naturalWidth) paint();
+  else image.addEventListener("load", paint, {once: true});
 });

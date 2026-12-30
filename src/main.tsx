@@ -8,7 +8,7 @@ import type { MouseEvent, RefObject } from "react";
 import { createRoot } from "react-dom/client";
 import {
   availability,
-  cocktailIllustration, cocktailIllustrations,
+  painting, cocktailIllustration, cocktailIllustrations,
   measure,
   families,
   groups,
@@ -597,7 +597,7 @@ function RecipeSheet({ r, dialog, edit, onClose }: {
     onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
         <div className="prep-body">
         <button className="card-remove" aria-label="Close recipe" onClick={() => dialog.current?.close()}><span /></button>
-        <div className="prep-art"><Glass recipe={r} /></div>
+        <div className="prep-art" style={artStyle(r)}><Glass recipe={r} /></div>
         <h2>{r.name}</h2>
         {edit && <div className="recipe-personal-actions">
           <button onClick={() => { dialog.current?.close(); edit(); }}>Edit recipe</button>
@@ -669,7 +669,7 @@ function RecipeEntry({
         aria-pressed={saved} title={saved ? "Remove from Saved" : "Save recipe"} onClick={favorite}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.4 13a4.7 4.7 0 0 1 6.6-6.7L12 7.4l1.1-1.1a4.7 4.7 0 0 1 6.6 6.7Z" /></svg>
       </button>
-      <div className="drink-art">
+      <div className="drink-art" style={artStyle(r)}>
         <Glass recipe={r} />
       </div>
       <div className="recipe-heading">
@@ -798,10 +798,14 @@ function Recipes({
     </>
   );
 }
+function artStyle(recipe: Recipe) {
+  const image = painting(recipe.id);
+  return image ? { "--silhouette": 'url("' + image + '")' } as React.CSSProperties : undefined;
+}
 function MenuDrink({ r }: { r: Recipe }) {
   return (
     <>
-      <div className="drink-art">
+      <div className="drink-art" style={artStyle(r)}>
         <Glass recipe={r} />
       </div>
       <div>

@@ -126,6 +126,40 @@
 @media (max-width: 740px) {
   .app-recipe-grid { grid-template-columns: minmax(0, 1fr); }
   .app-recipe-grid { gap: 8px; }
-  .app-recipe-grid .recipe-preview { padding-inline: 8px; }
+  .app-recipe-grid .recipe-preview { padding: 14px 10px; align-items: center; }
+  .app-recipe-grid .recipe-preview:has(> .recipe-heart) { padding-block: 44px 8px; }
+  .app-recipe-grid .recipe-preview > .drink-art { align-self: center; margin: 0; height: clamp(98px, 30vw, 152px); }
+  .app-recipe-grid .recipe-preview .recipe-heading { align-self: center; padding: 0; }
+  .app-recipe-grid .recipe-preview .drink-art > .glass { transform: none; }
+  .app-recipe-grid .recipe-preview .recipe-heading h2 { font-size: clamp(1.22rem, 5.3vw, 1.5rem); }
+  .app-recipe-grid .recipe-heading .flavor { font-size: 1rem; }
   .app-recipe-grid .recipe-preview .composition { font-size: .76rem; }
+}
+
+/* Keep pigment confined to the glass and its garnish. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  :is(.drink-art, .art, .prep-art)[style*="--silhouette"] {
+    position: relative;
+    isolation: isolate;
+  }
+  :is(.drink-art, .art, .prep-art)[style*="--silhouette"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: center / cover url("./brushwork.webp");
+    -webkit-mask: var(--silhouette) center / contain no-repeat;
+    mask: var(--silhouette) center / contain no-repeat;
+    mix-blend-mode: soft-light;
+    opacity: .72;
+  }
+  .art[style*="--silhouette"]::after { max-width: 320px; margin: auto; }
+  .prep-art[style*="--silhouette"]::after { inset-block: -6%; }
+  .menu-track .drink-art[style*="--silhouette"]::after { transform: scale(1.09); }
+  @media (min-width: 741px) {
+    .app-recipe-grid .drink-art[style*="--silhouette"]::after { transform: scale(1.12); }
+  }
+  @media (max-width: 650px) {
+    .art[style*="--silhouette"]::after { max-width: 200px; }
+  }
 }
