@@ -214,7 +214,7 @@ function recipePage(entry: Entry) {
   const root = "../../";
   const {recipe} = entry;
   const ingredients = recipe.ingredients.map(([kind, amount, unit]) => ({
-    name: ingredientName(kind, unit), amount: measure(amount, unit),
+    name: ingredientName(kind, unit), amount: measure(amount, unit), quantity: amount, unit,
   }));
   const steps = method(entry);
   const note = recipeNotes[recipe.id] || entry.tip;
@@ -247,25 +247,36 @@ function recipePage(entry: Entry) {
     content: shell(`<a class="back" href="../">All cocktails</a>
     <article data-recipe-detail>
     <section class="recipe-lead">
-      <div><h1>${escape(recipe.name)}</h1><p class="lead">${escape(entry.description)}</p>
-      <dl class="recipe-meta"><div><dt>Makes</dt><dd>1 drink</dd></div><div><dt>Method</dt><dd>${entry.style}</dd></div>
-      <div><dt>Glass</dt><dd>${entry.glass}</dd></div><div><dt>Time</dt><dd>About ${entry.minutes} min</dd></div></dl>
-      </div>${artwork(entry, root)}
+      ${artwork(entry, root)}
+      <div><h1>${escape(recipe.name)}</h1><p class="lead">${escape(recipe.style)}</p>
+        <ul class="recipe-meta"><li>${entry.style}</li><li>${entry.glass}</li><li>${entry.minutes} min</li></ul>
+      </div>
     </section>
     <div class="recipe-body">
-      <section><h2>Ingredients</h2>
-        <ul class="ingredients">${ingredients.map(item => `<li><span>${escape(item.name)}</span><small>${escape(item.amount)}</small></li>`).join("")}
-        ${entry.id === "kir" ? "" : "<li><span>Ice</span></li>"}${garnish ? `<li><span>${escape(garnish)}</span><small>Garnish</small></li>` : ""}</ul>
+      <section>
+        <div class="ingredient-title">
+          <h2>Ingredients</h2>
+          <div class="portions" role="group" aria-label="Adjust servings">
+            <button type="button" hidden disabled aria-label="Fewer servings">−</button>
+            <span aria-live="polite" aria-atomic="true">Serves 1</span>
+            <button type="button" hidden aria-label="More servings">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">${ingredients.map(item => `<li><span>${escape(item.name)}</span><small data-amount="${item.quantity}" data-unit="${item.unit}">${escape(item.amount)}</small></li>`).join("")}
+          ${entry.id === "kir" ? "" : "<li><span>Ice</span><small>As needed</small></li>"}
+          ${garnish ? `<li><span>${escape(garnish)}</span><small data-garnish>Garnish</small></li>` : ""}</ul>
       </section>
       <section><h2>How to make it</h2>
+        <p class="batch-note" hidden>Quantities are for the whole group. Follow these steps for each drink.</p>
         <ol class="method">${steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
+        ${note ? `<aside class="public-recipe-note" aria-label="Recipe notes">
+          <h3>At the bar</h3><p>${escape(note)}</p>
+        </aside>` : ""}
         <div class="actions"><a class="primary" href="${root}app.html#bar">Find drinks for your bar</a></div>
       </section>
     </div>
-    ${note ? `<aside class="public-recipe-note" aria-label="Recipe notes">
-      <h2>At the bar</h2><p>${escape(note)}</p>
-    </aside>` : ""}
     </article>
+    <h2 class="browse-heading">Browse recipes</h2>
     ${collectionLinks("../../", "", entry)}
     <section class="section"><h2>More cocktails</h2><ul class="related">${related
       .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root),

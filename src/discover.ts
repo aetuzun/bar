@@ -1,3 +1,4 @@
+import { measure } from "./measure";
 import "./public.css";
 import {track} from "./analytics";
 
@@ -232,4 +233,29 @@ if (browse && dialog) {
   if (footer) new IntersectionObserver(([entry]) => {
     browse.style.setProperty("--foot", entry.isIntersecting ? footer.clientHeight + 12 + "px" : "0px");
   }).observe(footer);
+}
+
+const portions = document.querySelector(".portions");
+if (portions) {
+  const [less, more] = portions.querySelectorAll("button");
+  const label = portions.querySelector("span")!;
+  const quantities = document.querySelectorAll<HTMLElement>("[data-amount]");
+  const garnish = document.querySelector("[data-garnish]");
+  const batch = document.querySelector<HTMLElement>(".batch-note")!;
+  let count = 1;
+  function resizeRecipe(delta: number) {
+    count = Math.min(99, Math.max(1, count + delta));
+    label.textContent = "Serves " + count;
+    less.disabled = count === 1;
+    more.disabled = count === 99;
+    quantities.forEach(row => {
+      const unit = row.dataset.unit as Parameters<typeof measure>[1];
+      row.textContent = measure(Number((Number(row.dataset.amount) * count).toPrecision(12)), unit);
+    });
+    batch.hidden = count === 1;
+    if (garnish) garnish.textContent = count === 1 ? "Garnish" : "Per glass";
+  }
+  less.hidden = more.hidden = false;
+  less.addEventListener("click", () => resizeRecipe(-1));
+  more.addEventListener("click", () => resizeRecipe(1));
 }

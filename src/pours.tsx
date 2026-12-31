@@ -1,4 +1,3 @@
-import { Illustration } from "./Art";
 import type { Item } from "./data";
 export const pourStyles = [
   "Whisky",
@@ -33,22 +32,28 @@ export function describe(item: Item): Pour {
               : "Wine";
   return { name: item.name, style };
 }
-const artByStyle: Record<Pour["style"], string> = {
-  Whisky: "whisky",
-  "Red wine": "red-wine",
-  "White wine": "white-wine",
-  Rosé: "rose",
-  "Sparkling wine": "sparkling-wine",
-  Wine: "wine",
-};
-export function PourArt({ style }: { style: Pour["style"] }) {
-  return <Illustration id={artByStyle[style]} />;
+
+// Keep a bottle's silhouette consistent across the host and shared menus.
+export function pourGlass({ style, name, whiskyType }: Pour) {
+  const label = [name, whiskyType].join(" ");
+  if (style === "Whisky") {
+    if (/scotch|malt|japanese|islay|speyside/i.test(label)) return "tulip";
+    if (/rye|irish|canadian/i.test(label)) return "crystal";
+    return "rocks";
+  }
+  if (style === "Sparkling wine") return /champagne|crémant/i.test(label) ? "coupe" : "flute";
+  if (style === "Rosé") return "rose";
+  if (style === "White wine") return "white";
+  if (style === "Red wine") return /pinot|burgund|bourgogne|gamay|beaujolais|nebbiolo/i.test(label) ? "burgundy" : "bordeaux";
+  if (/port\b|rioja|malbec|shiraz|sangiovese|zinfandel|barolo/i.test(label)) return "bordeaux";
+  return "white";
 }
+
 export function PourRow({ pour }: { pour: Pour }) {
   return (
     <>
       <div className="drink-art">
-        <PourArt style={pour.style} />
+        <img className="glass painted" alt="" src={`images/pours/${pourGlass(pour)}.webp`} loading="lazy" />
       </div>
       <div>
         <h2>{pour.name}</h2>
