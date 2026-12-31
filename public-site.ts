@@ -224,7 +224,7 @@ function recipePage(entry: Entry) {
     score: other.recipe.ingredients.filter(([kind]) => kinds.has(kind)).length
       + Number(families[other.id] === families[entry.id])
       + Number(other.recipe.ingredients[0]?.[0] === recipe.ingredients[0]?.[0]),
-  })).sort((a, b) => b.score - a.score).slice(0, 5).map(item => item.other);
+  })).sort((a, b) => b.score - a.score).slice(0, 3).map(item => item.other);
   const garnish = recipe.garnish !== "None" ? recipe.garnish : "";
   const page: Page = {
     title: `${recipe.name} Recipe | The Home Bar`,
@@ -267,7 +267,6 @@ function recipePage(entry: Entry) {
           ${garnish ? `<li><span>${escape(garnish)}</span><small data-garnish>Garnish</small></li>` : ""}</ul>
       </section>
       <section><h2>How to make it</h2>
-        <p class="batch-note" hidden>Quantities are for the whole group. Follow these steps for each drink.</p>
         <ol class="method">${steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
         ${note ? `<aside class="public-recipe-note" aria-label="Recipe notes">
           <h3>At the bar</h3><p>${escape(note)}</p>
@@ -278,7 +277,7 @@ function recipePage(entry: Entry) {
     </article>
     <h2 class="browse-heading">Browse recipes</h2>
     ${collectionLinks("../../", "", entry)}
-    <section class="section"><h2>More cocktails</h2><ul class="related">${related
+    <section class="more-cocktails"><h2>More cocktails</h2><ul class="related">${related
       .map(other => `<li><a href="../${other.slug}/">${escape(other.recipe.name)}</a></li>`).join("")}</ul></section>`, root),
   };
 }
@@ -291,7 +290,56 @@ function guide(slug: string, name: string, intro: string, advice: string, matche
 const withKinds = (...kinds: string[]) => (e: Entry) =>
   kinds.every(k => e.recipe.ingredients.some(([kind]) => kind === k));
 const picks = (...ids: string[]) => (e: Entry) => ids.includes(e.id);
+const occasions = [
+  ["vinyl-night", "Vinyl night",
+    "Ask everyone to bring one record. Play a side all the way through while you pass around bowls of smoked almonds.",
+    "Start with a Scotch Highball for a long drink or an Old Fashioned for a slow sip. Set out orange peels and large cubes before the first track.",
+    "old-fashioned highball manhattan boulevardier rob-roy rusty-nail godfather bobby-burns toronto vieux-carre sazerac old-pal boulevardier-blanc rum-old-fashioned"],
+  ["rooftop-aperitivo", "Rooftop aperitivo",
+    "Start an hour before sunset with olives, potato chips and warm focaccia. Put a few small plates at each end of the table.",
+    "Offer a Negroni and a lighter, sparkling Americano from the same bottles of Campari and sweet vermouth. Add soda at the last moment.",
+    "negroni white-negroni americano aperol-spritz hugo bicicletta negroni-sbagliato campari-soda garibaldi kir"],
+  ["bagel-brunch", "Sunday bagel brunch",
+    "Set out sliced bagels, labneh, smoked salmon and a plate of cucumber, radish and dill. Let guests assemble their own.",
+    "Pair a peppery Bloody Mary with the smoked salmon or a peach Bellini with a toasted bagel and soft cheese. Chill the juice and sparkling wine separately.",
+    "bloody-mary bellini mimosa screwdriver greyhound garibaldi madras gin-fizz"],
+  ["martini-hour", "Martini & oyster night",
+    "Set up a small garnish bar with lemon twists, olives and cocktail onions. Serve oysters or a plate of salty potato chips with crème fraîche.",
+    "Try a Dry Martini with lemon for a clean finish or a Gibson with a pickled onion. Chill the glasses before guests arrive.",
+    "martini dirty-martini vodka-martini gibson vesper bijou hanky-panky gin-and-tonic"],
+  ["taco-night", "Taco night",
+    "Put a stack of warm tortillas in the middle of the table and serve two contrasting salsas, one roasted and one fresh.",
+    "Try a grapefruit Paloma with the roasted salsa or a Mezcal Margarita with grilled mushrooms. Salt only half the rim so guests can choose.",
+    "paloma margarita mezcal-margarita ranch-water mexican-mule el-diablo tequila-sunrise oaxaca-old-fashioned naked-and-famous"],
+  ["garden-party", "Garden picnic",
+    "Pack a blanket, cucumber sandwiches and a bowl of strawberries. Keep mint in a small jar of water until you are ready to serve.",
+    "Choose a tall Tom Collins for a citrusy pour or a Bramble with the berries. Pack the soda separately to keep its fizz.",
+    "tom-collins gin-rickey gin-buck mojito mint-julep bees-knees southside clover-club bramble hugo gin-fizz gimlet bennett gin-and-tonic"],
+  ["island-supper", "Island supper",
+    "Bring grilled pineapple, lime wedges and a big platter of jerk chicken or charred sweet potatoes to the table.",
+    "A tart Daiquiri cuts through the sweet glaze. For something more bitter, pair the pineapple with a Jungle Bird. Make crushed ice ahead.",
+    "daiquiri hemingway-daiquiri daiquiri-no-2 dark-n-stormy mai-tai jungle-bird mary-pickford hurricane hotel-nacional planters-punch queens-park-swizzle cuba-libre caipirinha bay-breeze sea-breeze"],
+  ["dessert-club", "Dessert club",
+    "Ask each guest to bring a dessert to slice and share. Set out small plates and serve the least sweet desserts first.",
+    "Pair chocolate cake with an Espresso Martini or buttery shortbread with Irish Coffee. For a creamy dessert, try a White Russian in its place.",
+    "espresso-martini irish-coffee black-russian white-russian french-connection godfather"],
+  ["midnight-toast", "Midnight toast",
+    "Have guests write a wish on the back of a postcard. Collect the cards in a bowl and read a few aloud before the toast.",
+    "Pick a Kir Royale for a touch of blackcurrant or a French 75 for bright lemon. Line up the glasses and add sparkling wine just before serving.",
+    "kir-royale french-75 champagne-cocktail bellini kir negroni-sbagliato"],
+  ["film-noir", "Film noir night",
+    "Turn the lights down for a black-and-white double feature. Set out popcorn with black pepper and parmesan.",
+    "Try a citrusy Sidecar or a floral Aviation before the opening credits. Save the shaker for intermission.",
+    "sidecar aviation casino corpse-reviver-no-2 last-word white-lady paper-plane martini vesper pisco-sour new-york-sour"],
+  ["card-night", "Card night",
+    "Deal a few hands around a small table with pretzels and toasted nuts. Give each player a distinct coaster to keep drinks straight.",
+    "Choose a Moscow Mule or Kentucky Mule to share the same ginger beer and lime setup. For a shorter drink, shake a Gold Rush between rounds.",
+    "moscow-mule kentucky-mule gold-rush whiskey-sour brown-derby new-york-sour highball vodka-soda cape-codder cosmopolitan kamikaze"],
+] as const;
+const eventGuides = occasions.map(([slug, name, intro, advice, ids]) =>
+  guide(slug, name, intro, advice, picks(...ids.split(" "))));
 const collections = [
+  ...eventGuides,
   guide("what-can-i-make", "What cocktails can I make with what I have?",
     "With a spirit and a citrus fruit, start with a sour. With soda, try a highball. With vermouth, look for a stirred drink.",
     "Open your home bar, add your bottles and mixers, then choose Ready now under Recipes. Missing 1 shows what one more ingredient would unlock. These short recipes are a good starting point.",
@@ -333,6 +381,7 @@ const collections = [
 ];
 function browseOptions() {
   const groups = [
+    ["By occasion", occasions.map(([slug, name]) => [slug, name] as const)],
     ["By ingredient", [
       ["gin-cocktails","Gin"], ["tequila-cocktails","Tequila"], ["bourbon-cocktails","Bourbon"],
       ["vodka-cocktails","Vodka"], ["white-rum-cocktails","White rum"], ["campari-cocktails","Campari"],
@@ -354,7 +403,19 @@ function browseOptions() {
 }
 
 function collectionLinks(root: string, omit = "", entry?: Entry) {
-  const links = collections.filter(g => g.slug !== omit && (!entry || g.entries.includes(entry)));
+  if (entry) {
+    const options = eventGuides.filter(g => g.entries.includes(entry))
+      .map(g => [g.name, "guides/" + g.slug + "/"]);
+    const base = entry.recipe.ingredients[0][0];
+    const byBase = collections.find(g => g.name === base + " cocktails");
+    options.push([base, byBase ? "guides/" + byBase.slug + "/" : "recipes/?q=" + encodeURIComponent(base)],
+      [families[entry.id], "recipes/?family=" + encodeURIComponent(families[entry.id])]);
+    const distinct = options.filter(([name], i) => options.findIndex(([other]) => name === other) === i);
+    if (distinct.length < 3) distinct.push(["All recipes", "recipes/"]);
+    return `<nav class="collection-links" aria-label="Browse recipes">${distinct.slice(0, 3).map(([label, path]) =>
+      `<a href="${root}${path}">${escape(label)}</a>`).join("")}</nav>`;
+  }
+  const links = collections.filter(g => g.slug !== omit);
   return links.length ? `<nav class="collection-links" aria-label="Cocktail guides">${links.map(g =>
     `<a href="${root}guides/${g.slug}/">${escape(g.name)}</a>`).join("")}</nav>` : "";
 }
@@ -435,7 +496,7 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
           <div class="pagehead"><h1 class="collection-title">${escape(group.name)}</h1></div>
           <p class="collection-copy">${escape(group.intro)}</p>
           <p class="collection-copy">${escape(group.advice)}</p>
-          ${cards(list, "../../")}${collectionLinks("../../", group.slug)}`, "../../"), "../../");
+          ${cards(list, "../../")}<div class="actions"><a href="../../recipes/">Browse all recipes</a></div>`, "../../"), "../../");
       }
       const sitemapPaths = [...collections.map(g => "/guides/" + g.slug + "/"),"/", "/recipes/", ...publicRecipes.map(entry => `/recipes/${entry.slug}/`), "/about", "/help"];
       writeFileSync(resolve(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

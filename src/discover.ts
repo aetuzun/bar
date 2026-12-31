@@ -10,7 +10,7 @@ if (oldBarLink) {
   const root = document.createElement("div");
   root.id = "root";
   const status = document.createElement("p");
-  status.textContent = "Opening The Home Bar…";
+  status.setAttribute("role", "status");
   root.append(status);
   document.body.replaceChildren(root);
   void import("./main").catch(() => {
@@ -241,7 +241,6 @@ if (portions) {
   const label = portions.querySelector("span")!;
   const quantities = document.querySelectorAll<HTMLElement>("[data-amount]");
   const garnish = document.querySelector("[data-garnish]");
-  const batch = document.querySelector<HTMLElement>(".batch-note")!;
   let count = 1;
   function resizeRecipe(delta: number) {
     count = Math.min(99, Math.max(1, count + delta));
@@ -252,7 +251,6 @@ if (portions) {
       const unit = row.dataset.unit as Parameters<typeof measure>[1];
       row.textContent = measure(Number((Number(row.dataset.amount) * count).toPrecision(12)), unit);
     });
-    batch.hidden = count === 1;
     if (garnish) garnish.textContent = count === 1 ? "Garnish" : "Per glass";
   }
   less.hidden = more.hidden = false;

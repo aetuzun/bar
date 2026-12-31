@@ -38,8 +38,8 @@
 .public-site .recipe-grid p { margin-top: 4px; color: var(--muted); font-size: .9rem; line-height: 1.35; }
 .public-site .recipe-grid img { max-width: 220px; }
 .public-site .back { display: inline-flex; min-height: 44px; align-items: center; margin-top: 8px; }
-.public-site .related a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: underline; text-decoration-thickness: 1px; }
-.public-site .related { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 0 0; list-style: none; }
+.public-site .related a { display: inline-flex; align-items: center; min-height: 40px; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; }
+.public-site .related { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 5px 0 0; list-style: none; }
 .public-site .skip-link { position: absolute; top: 4px; left: 4px; padding: 8px; background: var(--paper); transform: translateY(-120%); z-index: 2; }
 .public-site .skip-link:focus { transform: none; }
 @media (max-width: 650px) {
@@ -333,11 +333,16 @@ body:has(#browse-dialog[open]) { overflow: hidden; }
 .method li { padding-left: 4px; }
 .method li + li { margin-top: 10px; }
 .method li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
-.public-site .batch-note { margin: 6px 0; color: var(--muted); font-size: .94rem; }
 .public-recipe-note { margin: 21px 0; }
 .public-recipe-note h3 { margin: 0 0 5px; font-size: 1.05rem; letter-spacing: -.025em; }
 .public-recipe-note p { line-height: 1.5; color: var(--muted); }
-.public-site .browse-heading + .collection-links { margin: 12px 0 4px; }
+.public-site .browse-heading + .collection-links { margin: 12px 0 0; }
+.public-site .more-cocktails { margin-top: 24px; }
+@media (max-width: 650px) {
+  .public-site .related { display: block; }
+  .public-site .related li { line-height: 1; }
+  .public-site .related a { display: flex; width: fit-content; min-height: 40px; }
+}
 @media (max-width: 800px) {
   .recipe-body { grid-template-columns: minmax(0,1fr); gap: 18px; margin-top: 12px; }
   .recipe-lead { grid-template-columns: 34% minmax(0,1fr); gap: 12px; }

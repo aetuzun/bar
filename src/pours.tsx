@@ -53,7 +53,7 @@ export function PourRow({ pour }: { pour: Pour }) {
   return (
     <>
       <div className="drink-art">
-        <img className="glass painted" alt="" src={`images/pours/${pourGlass(pour)}.webp`} loading="lazy" />
+        <img className="glass painted" alt="" src={`images/pours/${pourGlass(pour)}.webp?v=2`} loading="lazy" />
       </div>
       <div>
         <h2>{pour.name}</h2>
