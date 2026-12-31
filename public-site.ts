@@ -94,8 +94,11 @@ function meta(page: Page, root: string) {
   <meta property="og:description" content="${escape(page.description)}">
   <meta property="og:url" content="${canonical}">
   ${page.image ? `<meta property="og:image" content="${origin + page.image}">` : ""}
-  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=3">
-  <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=3">
+  <meta name="apple-mobile-web-app-title" content="Home Bar">
+  <meta name="application-name" content="Home Bar">
+  <link rel="manifest" href="${root}home-bar.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=4">
+  <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=4">
   ${schema}`;
 }
 
@@ -256,7 +259,7 @@ function recipePage(entry: Entry) {
       </section>
       <section><h2>How to make it</h2>
         <ol class="method">${steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
-        <div class="actions"><a class="primary" href="${root}app.html#recipes">Find drinks for your bar</a></div>
+        <div class="actions"><a class="primary" href="${root}app.html#bar">Find drinks for your bar</a></div>
       </section>
     </div>
     ${note ? `<aside class="public-recipe-note" aria-label="Recipe notes">
@@ -345,7 +348,7 @@ function collectionLinks(root: string, omit = "", entry?: Entry) {
     `<a href="${root}guides/${g.slug}/">${escape(g.name)}</a>`).join("")}</nav>` : "";
 }
 
-const responsePolicy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
+const responsePolicy = "default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'";
 export function publicSite(): Plugin {
   let output: string;
   let source: string;

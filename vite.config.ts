@@ -10,7 +10,7 @@ export default defineConfig({
         { tag: "meta", injectTo: "head-prepend", attrs: { name: "referrer", content: "same-origin" } },
         { tag: "meta", injectTo: "head-prepend", attrs: {
           "http-equiv": "Content-Security-Policy",
-          content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'",
+          content: "default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'",
         } },
       ];
     },

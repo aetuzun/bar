@@ -85,7 +85,7 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
               window.scrollTo(0, 0);
             }
           }}>
-          {!guest && <CocktailMark />}<Wordmark /><span className="visually-hidden">The Home Bar</span>
+          <Wordmark /><span className="visually-hidden">The Home Bar</span>
         </a>
         {!guest && (
           <nav aria-label="Primary">
@@ -118,13 +118,6 @@ function Header({ route, guest = false, scene = "shaker", appPath = "" }: { rout
     </header>
   );
 }
-function CocktailMark() {
-  return <svg className="cocktail-mark" aria-hidden="true" viewBox="0 0 180 180">
-    <path fill="currentColor" d="M12 51h156l-72 73v29h32v12H52v-12h32v-29Z"/>
-    <circle fill="#ff3900" cx="143" cy="29" r="18"/>
-  </svg>;
-}
-
 function BarIntro() {
   const [visible, setVisible] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
@@ -140,7 +133,7 @@ function BarIntro() {
     };
   }, [visible]);
   return visible ? <div className="bar-intro" aria-hidden="true">
-    <div><CocktailMark /><strong><Wordmark /></strong></div>
+    <div><img className="intro-negroni" src="./home-bar.png" width="120" height="120" alt="" /><strong><Wordmark /></strong></div>
   </div> : null;
 }
 function ThanksgivingToast() {

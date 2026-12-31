@@ -50,6 +50,7 @@
 .public-site .method { padding: 9px 0 0 1.25rem; line-height: 1.55; }
 .public-site .method li + li { margin-top: 8px; }
 .public-site .recipe-body p { margin-top: 10px; line-height: 1.5; }
+.public-site .related a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: underline; text-decoration-thickness: 1px; }
 .public-site .related { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 0 0; list-style: none; }
 .public-site .skip-link { position: absolute; top: 4px; left: 4px; padding: 8px; background: var(--paper); transform: translateY(-120%); z-index: 2; }
 .public-site .skip-link:focus { transform: none; }
@@ -279,13 +280,13 @@
 .public-site:not([data-page="home"]) { display: flex; flex-direction: column; min-height: 100svh; }
 .public-site:not([data-page="home"]) > main { flex: 1; }
 
-.public-site :is(.collection-links, .related) { gap: 8px; }
-.public-site :is(.collection-links, .related) a {
+.public-site .collection-links { gap: 8px; }
+.public-site .collection-links a {
   display: inline-flex; align-items: center; min-height: 38px; padding: 8px 14px;
   border: 1px solid #c9c8c2; border-radius: var(--pill-radius); font-size: .925rem;
   text-decoration: none; line-height: 1.3;
 }
-.public-site :is(.collection-links, .related) a:hover { border-color: currentColor; background: white; text-decoration: none; }
+.public-site .collection-links a:hover { border-color: currentColor; background: white; text-decoration: none; }
 .recipe-library main { padding-bottom: 88px; animation: none; }
 .browse-button:not([hidden]) {
   position: fixed; z-index: 11; right: max(20px, env(safe-area-inset-right), (100% - var(--width)) / 2);

@@ -36,7 +36,7 @@ export function Backup({ state, restore, problem }: {
     }
   }
   return <details className="bar-backup">
-    <summary>Account settings</summary>
+    <summary>Settings</summary>
     <div className="backup-options">
       <h2>Bar data</h2>
       <p className="storage-note">{problem ? "Changes in this tab may be temporary." : "Saved in this browser only."} Use a backup to move your bar to another device.</p>

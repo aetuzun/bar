@@ -190,42 +190,26 @@ document.querySelectorAll<HTMLImageElement>(".catalog-card .drink-art > img").fo
 
 const feature = document.querySelector<HTMLElement>(".featured-drink");
 const caption = feature?.querySelector<HTMLAnchorElement>(".featured-link");
-const stage = feature?.querySelector<HTMLElement>(".featured-stage");
-if (feature?.dataset.drinks && stage && caption) {
+const hero = feature?.querySelector<HTMLImageElement>(".featured-art");
+if (feature?.dataset.drinks && hero && caption) {
   const drinks: {name: string; src: string; href: string}[] = JSON.parse(feature.dataset.drinks);
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let current = 0;
-  let timer = 0;
-  const active = () => !document.hidden && !motion.matches && !caption.matches(":focus, :hover");
-  const schedule = () => {
-    clearTimeout(timer);
-    if (active()) timer = window.setTimeout(rotate, 6000);
-  };
-  async function rotate() {
-    const next = (current + 1) % drinks.length;
-    const drink = drinks[next];
-    const image = new Image();
-    image.className = "featured-art";
-    image.alt = "Watercolor of " + drink.name;
-    image.src = drink.src;
-    try {
-      await image.decode();
-      if (!active()) return;
-      const fade = feature!.animate([{opacity:1}, {opacity:0}], {duration:320, easing:"ease-in", fill:"forwards"});
-      await fade.finished;
-      fade.cancel();
-      if (!active()) return;
-      stage!.replaceChildren(image);
-      caption!.textContent = drink.name;
-      caption!.href = drink.href;
-      feature!.animate([{opacity:0}, {opacity:1}], {duration:420, easing:"ease-out"});
-    } catch { /* Keep the current recipe if the artwork is unavailable. */ }
-    finally { current = next; schedule(); }
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const reload = navigation?.type === "reload";
+  let index = 0;
+  try {
+    const previous = Number(sessionStorage.getItem("home-bar-feature")) || 0;
+    index = (previous + Number(reload)) % drinks.length;
+    sessionStorage.setItem("home-bar-feature", String(index));
+  } catch {
+    if (reload) index = 1 + Math.floor(Math.random() * (drinks.length - 1));
   }
-  motion.addEventListener("change", schedule);
-  document.addEventListener("visibilitychange", schedule);
-  for (const type of ["focus", "blur", "mouseenter", "mouseleave"]) caption.addEventListener(type, schedule);
-  schedule();
+  const drink = drinks[index];
+  if (index && drink) {
+    hero.src = drink.src;
+    hero.alt = "Watercolor of " + drink.name;
+    caption.textContent = drink.name;
+    caption.href = drink.href;
+  }
 }
 
 const browse = document.querySelector<HTMLButtonElement>(".browse-button");

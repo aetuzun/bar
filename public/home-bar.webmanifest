@@ -1,0 +1,11 @@
+{
+  "name": "Home Bar",
+  "short_name": "Home Bar",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "home-bar-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "home-bar.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
