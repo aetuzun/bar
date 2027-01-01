@@ -71,6 +71,13 @@
   margin-block: auto clamp(12px, 2svh, 20px);
   padding-block-start: clamp(9px, 1.4svh, 16px);
 }
+.public-site .featured-drink[hidden] { display: none; }
+.public-site .featured-drink figcaption { display: flex; min-height: 33px; }
+.public-site .featured-stage:not(:has(img))::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .featured-drink.art-ready { animation: feature-in 260ms ease-out both; }
+  @keyframes feature-in { from { opacity: 0; } to { opacity: 1; } }
+}
 .public-site .featured-stage {
   display: block;
   position: relative;

@@ -172,8 +172,8 @@ function landing() {
           <a class="entry-open" href="./app.html#bar">Open your bar</a>
         </div>
         <figure class="featured-drink" data-drinks="${escape(JSON.stringify(rotation))}">
-          <div class="featured-stage"><img class="featured-art" alt="Watercolor Negroni with a twist of orange over a single ice cube" width="900" height="900" fetchpriority="high" src="./${painting("negroni")}"></div>
-          <figcaption><a class="featured-link" href="./recipes/negroni/">Negroni</a></figcaption>
+          <div class="featured-stage"><noscript><img class="featured-art" alt="Watercolor Negroni with a twist of orange over a single ice cube" width="900" height="900" fetchpriority="high" src="./${painting("negroni")}"></noscript></div>
+          <figcaption><noscript><a class="featured-link" href="./recipes/negroni/">Negroni</a></noscript></figcaption>
         </figure>
           <nav class="entry-pills" aria-label="Recipe shortcuts">
             <div class="entry-pill-row">

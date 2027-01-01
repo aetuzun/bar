@@ -101,27 +101,44 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
 }
 
 const feature = document.querySelector<HTMLElement>(".featured-drink");
-const caption = feature?.querySelector<HTMLAnchorElement>(".featured-link");
-const hero = feature?.querySelector<HTMLImageElement>(".featured-art");
-if (feature?.dataset.drinks && hero && caption) {
+const stage = feature?.querySelector<HTMLElement>(".featured-stage");
+const label = feature?.querySelector("figcaption");
+let featuredHref: string | undefined;
+if (feature?.dataset.drinks && stage && label) {
   const drinks: {name: string; src: string; href: string}[] = JSON.parse(feature.dataset.drinks);
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const reload = navigation?.type === "reload";
-  let index = 0;
-  try {
-    const previous = Number(sessionStorage.getItem("home-bar-feature")) || 0;
-    index = (previous + Number(reload)) % drinks.length;
-    sessionStorage.setItem("home-bar-feature", String(index));
-  } catch {
-    if (reload) index = 1 + Math.floor(Math.random() * (drinks.length - 1));
-  }
-  const drink = drinks[index];
-  if (index && drink) {
-    hero.src = drink.src;
-    hero.alt = "Watercolor of " + drink.name;
-    caption.textContent = drink.name;
-    caption.href = drink.href;
-  }
+  const key = "home-bar-feature";
+  let previous = -1;
+  try { previous = Number(sessionStorage.getItem(key) ?? -1); } catch { /* Storage is optional. */ }
+  const choices = drinks.filter((_, index) => index !== previous);
+  const chosen = choices[Math.floor(Math.random() * choices.length)] ?? drinks[0];
+  featuredHref = new URL(chosen.href, location.href).href;
+
+  // The first visible frame contains only the chosen artwork and its matching link.
+  const show = async (drink: typeof chosen) => {
+    const image = new Image(900, 900);
+    image.className = "featured-art";
+    image.alt = "Watercolor of " + drink.name;
+    image.fetchPriority = "high";
+    image.src = drink.src;
+    try { await image.decode(); } catch {
+      if (!image.naturalWidth) return false;
+    }
+    const link = document.createElement("a");
+    link.className = "featured-link";
+    link.href = drink.href;
+    link.textContent = drink.name;
+    stage.replaceChildren(image);
+    label.replaceChildren(link);
+    feature.classList.add("art-ready");
+    try { sessionStorage.setItem(key, String(drinks.indexOf(drink))); } catch { /* Private browsing. */ }
+    return true;
+  };
+  void (async () => {
+    for (const drink of [chosen, ...drinks.filter(item => item !== chosen)]) {
+      if (await show(drink)) return;
+    }
+    feature.hidden = true;
+  })();
 }
 
 const shortcuts = document.querySelector(".entry-pills");
@@ -135,7 +152,7 @@ if (shortcuts && bottleLinks && cocktailLinks) {
       const choice = Math.floor(Math.random() * (end + 1));
       [links[end], links[choice]] = [links[choice], links[end]];
     }
-    return links.filter(link => link.href !== caption?.href);
+    return links.filter(link => new URL(link.getAttribute("href")!, document.baseURI).href !== featuredHref);
   };
   const bottles = featuredLinks("#bottle-shortcuts");
   const cocktails = featuredLinks("#cocktail-shortcuts");
