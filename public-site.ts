@@ -5,7 +5,7 @@ import { painting, families, measure, recipes, recipeArtId, recipeNotes } from "
 import { copyright, footerLinks } from "./src/site-controls";
 
 const origin = "https://thehome.bar";
-const homeUpdated = "2026-12-30";
+const homeUpdated = "2027-01-01";
 const firstRecipes = [
   { id: "negroni", slug: "negroni", glass: "Rocks glass", style: "Stirred", minutes: 4,
     description: "Make an equal-parts Negroni with gin, Campari, and sweet vermouth, served over ice with an orange twist.",
@@ -36,17 +36,17 @@ const publicRecipes: Entry[] = [
   ...firstRecipes,
   ...recipes.filter(recipe => !firstRecipes.some(entry => entry.id === recipe.id)).map(recipe => ({
     id: recipe.id, slug: recipe.id, recipe, minutes: 5,
-    glass: ({rocks: "Rocks glass", tall: "Tall glass", coupe: "Coupe", martini: "Cocktail glass", flute: "Flute", spritz: "Wine glass"} as Record<string, string>)[recipe.glass] ?? "Cocktail glass",
-    style: /shake/i.test(recipe.steps) ? "Shaken" : recipe.id === "queens-park-swizzle" ? "Swizzled" : /stir.*strain/i.test(recipe.steps) ? "Stirred" : "Built",
-    description: recipe.name + " recipe with " + recipe.ingredients.slice(0, 3).map(([kind]) => kind).join(", ") + ".",
+    glass: ({"irish-coffee": "Heatproof glass", "mint-julep": "Julep cup"} as Record<string, string>)[recipe.id] ?? ({mug: "Mule mug", rocks: "Rocks glass", tall: "Tall glass", coupe: "Coupe", martini: "Cocktail glass", flute: "Flute", spritz: "Wine glass"} as Record<string, string>)[recipe.glass] ?? "Cocktail glass",
+    style: /shake/i.test(recipe.steps) ? "Shaken" : recipe.id === "queens-park-swizzle" ? "Swizzled" : recipe.id === "bloody-mary" ? "Rolled" : /stir.*strain/i.test(recipe.steps) ? "Stirred" : "Built",
+    description: recipe.name + " recipe. " + recipe.style + " Get step-by-step instructions and adjust quantities in ounces and milliliters.",
     tip: recipeNotes[recipe.id] ?? "",
   })),
 ];
 const coverArt = (entry: Entry) => "/" + (painting(entry.id) ?? "images/cocktails/" + recipeArtId(entry.recipe) + ".svg");
 type Page = { title: string; description: string; path: string; image?: string; schema?: object };
 const home: Page = {
-  title: "The Home Bar | Cocktail Finder, Bar Inventory and Guest Menus",
-  description: "Find cocktails you can make with the bottles you have. Track your home bar, browse 100 cocktail recipes, and share a guest menu by link or QR code.",
+  title: "The Home Bar | Find Cocktails by Ingredient",
+  description: "Find cocktails you can make now or with one more ingredient. Browse 100 recipes and share a menu with friends. Free, with no account required.",
   path: "/",
   image: "/images/negroni-gouache.webp",
   schema: {
@@ -62,8 +62,8 @@ const home: Page = {
   },
 };
 const recipeIndex: Page = {
-  title: "100 Cocktail Recipes | Find Cocktails by Ingredient | The Home Bar",
-  description: "Search cocktail recipes by name or ingredient. Get measurements in ounces and millilitres, mixing instructions, and tips for your home bar.",
+  title: "100 Cocktail Recipes by Ingredient | The Home Bar",
+  description: "Find a cocktail by name, ingredient or occasion. Adjust servings and see measurements in ounces and milliliters.",
   path: "/recipes/",
   image: "/images/negroni-gouache.webp",
   schema: {
@@ -117,7 +117,7 @@ function shell(content: string, root: string) {
       <span class="brand-letters" aria-hidden="true">T<span class="brand-fold"><span>he&nbsp;</span></span>H<span class="brand-fold"><span>ome</span></span><span class="brand-dot"></span>B<span class="brand-fold"><span>ar</span></span></span>
     </a>
     <nav aria-label="Primary">
-      <a class="entry-open" href="${root}app.html#bar">Go to your home bar</a>
+      <a class="entry-open" href="${root}app.html#bar">Open your bar</a>
     </nav>
   </div></header>
   <main id="main-content">${content}</main>
@@ -168,8 +168,8 @@ function landing() {
       <section class="entry-poster" aria-label="The Home Bar">
         <div class="entry-copy">
           <h1 aria-label="The Home Bar">The Home<span class="brand-dot" aria-hidden="true"></span>Bar</h1>
-          <p>Make a drink with what you have.<br>Share it with friends.</p>
-          <a class="entry-open" href="./app.html#bar">Go to your home bar</a>
+          <p>Make a drink with what you have.<br>Share a menu with friends.</p>
+          <a class="entry-open" href="./app.html#bar">Open your bar</a>
         </div>
         <figure class="featured-drink" data-drinks="${escape(JSON.stringify(rotation))}">
           <div class="featured-stage"><img class="featured-art" alt="Watercolor Negroni with a twist of orange over a single ice cube" width="900" height="900" fetchpriority="high" src="./${painting("negroni")}"></div>
@@ -188,8 +188,8 @@ function landing() {
               </form>
               <div class="entry-shortcut-track">
                 <div class="entry-bottle-links">${bottles.slice(0, 3).join("")}</div>
-                <div class="entry-cocktail-links">${cocktails.slice(0, 3).join("")}</div>
-                <div class="entry-cocktail-links" data-compact>${compactCocktails.slice(0, 3).join("")}</div>
+                <div class="entry-cocktail-links">${cocktails.slice(1, 4).join("")}</div>
+                <div class="entry-cocktail-links" data-compact>${compactCocktails.slice(1, 4).join("")}</div>
               </div>
               <a class="all-recipes" href="./recipes/">All recipes</a>
             </div>
@@ -244,7 +244,7 @@ function recipePage(entry: Entry) {
   };
   return {
     page,
-    content: shell(`<a class="back" href="../">All cocktails</a>
+    content: shell(`<a class="back" href="../">All recipes</a>
     <article data-recipe-detail>
     <section class="recipe-lead">
       ${artwork(entry, root)}
@@ -292,7 +292,7 @@ const withKinds = (...kinds: string[]) => (e: Entry) =>
 const picks = (...ids: string[]) => (e: Entry) => ids.includes(e.id);
 const occasions = [
   ["vinyl-night", "Vinyl night",
-    "Ask everyone to bring one record. Play a side all the way through while you pass around bowls of smoked almonds.",
+    "Ask each guest to bring a favorite record. Play a side all the way through while you pass around bowls of smoked almonds.",
     "Start with a Scotch Highball for a long drink or an Old Fashioned for a slow sip. Set out orange peels and large cubes before the first track.",
     "old-fashioned highball manhattan boulevardier rob-roy rusty-nail godfather bobby-burns toronto vieux-carre sazerac old-pal boulevardier-blanc rum-old-fashioned"],
   ["rooftop-aperitivo", "Rooftop aperitivo",
@@ -317,11 +317,11 @@ const occasions = [
     "tom-collins gin-rickey gin-buck mojito mint-julep bees-knees southside clover-club bramble hugo gin-fizz gimlet bennett gin-and-tonic"],
   ["island-supper", "Island supper",
     "Bring grilled pineapple, lime wedges and a big platter of jerk chicken or charred sweet potatoes to the table.",
-    "A tart Daiquiri cuts through the sweet glaze. For something more bitter, pair the pineapple with a Jungle Bird. Make crushed ice ahead.",
+    "Serve a tart Daiquiri with the grilled pineapple. For a bitter edge, try a Jungle Bird. Make crushed ice ahead.",
     "daiquiri hemingway-daiquiri daiquiri-no-2 dark-n-stormy mai-tai jungle-bird mary-pickford hurricane hotel-nacional planters-punch queens-park-swizzle cuba-libre caipirinha bay-breeze sea-breeze"],
   ["dessert-club", "Dessert club",
     "Ask each guest to bring a dessert to slice and share. Set out small plates and serve the least sweet desserts first.",
-    "Pair chocolate cake with an Espresso Martini or buttery shortbread with Irish Coffee. For a creamy dessert, try a White Russian in its place.",
+    "Pair chocolate cake with an Espresso Martini or buttery shortbread with Irish Coffee. A White Russian can double as dessert.",
     "espresso-martini irish-coffee black-russian white-russian french-connection godfather"],
   ["midnight-toast", "Midnight toast",
     "Have guests write a wish on the back of a postcard. Collect the cards in a bowl and read a few aloud before the toast.",
@@ -341,8 +341,8 @@ const eventGuides = occasions.map(([slug, name, intro, advice, ids]) =>
 const collections = [
   ...eventGuides,
   guide("what-can-i-make", "What cocktails can I make with what I have?",
-    "With a spirit and a citrus fruit, start with a sour. With soda, try a highball. With vermouth, look for a stirred drink.",
-    "Open your home bar, add your bottles and mixers, then choose Ready now under Recipes. Missing 1 shows what one more ingredient would unlock. These short recipes are a good starting point.",
+    "Have Scotch and soda? Try a highball. Gin and dry vermouth? Start with a Dry Martini.",
+    "These recipes use up to three ingredients, plus ice and garnishes. For a personal list, add your bottles in Bar and choose Ready now in Recipes.",
     e => e.recipe.ingredients.length <= 3),
   guide("gin-and-lime", "Cocktails with gin and lime",
     "For a dry, sparkling drink, choose a Gin Rickey. For a shorter drink with a touch of sugar, shake a Bennett. For equal parts gin, lime and two liqueurs, try a Last Word.",
@@ -351,7 +351,7 @@ const collections = [
     "A Negroni uses equal parts gin, Campari and sweet vermouth. A Daiquiri starts with rum and balances fresh lime with syrup.",
     "Each drink below uses three measured ingredients, excluding ice and garnish. Stir spirit-forward drinks and shake fresh citrus with ice.", e => e.recipe.ingredients.length === 3),
   guide("home-bar-essentials", "Essential bottles for a home bar",
-    "Start with a drink you already like. Gin, Campari and sweet vermouth make a Negroni. Add bourbon for a Boulevardier or soda for an Americano.",
+    "Start with a drink you already like. Gin, Campari and sweet vermouth make a Negroni. Swap the gin for bourbon to make a Boulevardier or for soda to make an Americano.",
     "If you prefer fresh citrus, start with white rum, limes and syrup for a Daiquiri. Mint and soda turn that shopping list into a Mojito kit.",
     picks("negroni","americano","boulevardier","daiquiri","mojito","gin-rickey")),
   guide("dinner-party-cocktails", "Cocktails for a dinner party",
@@ -360,24 +360,24 @@ const collections = [
     picks("negroni","aperol-spritz","bicicletta","americano","hugo","negroni-sbagliato")),
   guide("cocktail-substitutions", "Cocktail ingredient substitutions",
     "Out of gin for a Negroni? Use bourbon for a Boulevardier or prosecco for a Sbagliato. If you have dry vermouth and rye, make an Old Pal.",
-    "Keep the bitter component steady and change one ingredient at a time. Stir the whiskey versions with ice. Pour sparkling wine last to preserve its bubbles.",
+    "Campari ties all four drinks together. Stir the whiskey versions with ice. Pour sparkling wine last to preserve its bubbles.",
     picks("negroni","boulevardier","old-pal","negroni-sbagliato")),
   guide("cocktail-techniques", "Cocktail techniques and glassware",
     "Stir a Martini with ice and strain into a chilled stemmed glass. Shake a Daiquiri to aerate the juice and strain into a coupe.",
-    "A rocks glass leaves room for one large cube. A tall highball holds ice and a carbonated mixer. Add the mixer after shaking or stirring the other ingredients.",
+    "Use a rocks glass for one large cube or a highball glass for ice and soda. Add sparkling mixers last.",
     picks("martini","daiquiri","old-fashioned","highball","tom-collins")),
-  guide("cocktails-by-ingredient", "Cocktails by ingredient",
-    "Pick a base spirit, then check what else is on the shelf. A single mixer can be enough for a tall drink.",
-    "Browse the ingredient links below or search All recipes for any bottle, mixer or citrus fruit.", e => e.recipe.ingredients.length === 2),
+  guide("cocktails-by-ingredient", "Two-ingredient cocktails",
+    "Each of these drinks takes two measured ingredients, plus ice or a garnish.",
+    "Try Scotch with soda for a tall drink, or gin with lime cordial for a Gimlet.", e => e.recipe.ingredients.length === 2),
   ...[
-    ["Gin","Choose a Martini for a short, dry drink or a Collins for a long drink with lemon and soda."],
+    ["Gin","Try a Dry Martini for a crisp, spirit-forward drink or a Tom Collins for lemon and soda."],
     ["Tequila","Pair tequila with lime and soda for Ranch Water or add orange liqueur for a Margarita."],
     ["Bourbon","Try a stirred Old Fashioned, a honeyed Gold Rush or a ginger-forward Kentucky Mule."],
-    ["Vodka","Use grapefruit for a Greyhound, cranberry for a Cape Codder or both for a Sea Breeze."],
-    ["White rum","A Daiquiri balances white rum, lime and sugar. For a longer drink add mint and soda."],
+    ["Vodka","Pair vodka with grapefruit juice for a Greyhound. Add cranberry juice for a Sea Breeze."],
+    ["White rum","A Daiquiri balances white rum, lime and sugar. Add mint and soda for a Mojito."],
     ["Campari","For a light, bubbly drink add soda. For deeper flavor, add sweet vermouth and gin."],
   ].map(([kind, intro]) => guide(kind.toLowerCase().replaceAll(" ", "-") + "-cocktails",
-    kind + " cocktails", intro, "Every recipe here uses " + kind.toLowerCase() + ". Choose a drink to see quantities in ounces and millilitres.", withKinds(kind))),
+    kind + " cocktails", intro, "Open a recipe to adjust the number of servings and see measurements in ounces and milliliters.", withKinds(kind))),
 ];
 function browseOptions() {
   const groups = [
@@ -385,10 +385,10 @@ function browseOptions() {
     ["By ingredient", [
       ["gin-cocktails","Gin"], ["tequila-cocktails","Tequila"], ["bourbon-cocktails","Bourbon"],
       ["vodka-cocktails","Vodka"], ["white-rum-cocktails","White rum"], ["campari-cocktails","Campari"],
-      ["gin-and-lime","Gin and lime"], ["cocktails-by-ingredient","More ingredients"],
+      ["gin-and-lime","Gin and lime"],
     ]],
     ["Recipe collections", [
-      ["dinner-party-cocktails","Dinner party"], ["three-ingredient-cocktails","Three ingredients"],
+      ["dinner-party-cocktails","Dinner party"], ["cocktails-by-ingredient","Two ingredients"], ["three-ingredient-cocktails","Three ingredients"],
       ["what-can-i-make","What can I make?"],
     ]],
     ["Home bar guides", [
@@ -475,7 +475,7 @@ ${assets.map(tag => tag.replace(/(href|src)="\.\//g, '$1="' + root)).join("\n")}
             </button>
           </form>
         </div>
-        <p class="catalog-empty" role="status" hidden>No cocktails match.</p>
+        <p class="catalog-empty" role="status" hidden>No matches. Try another ingredient or choose All.</p>
         ${cards(publicRecipes, "../")}
         `, "../"), "../");
       for (const entry of publicRecipes) {

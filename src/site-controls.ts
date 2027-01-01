@@ -5,4 +5,4 @@ export const footerLinks = [
   ["Terms", "terms.html", "terms"],
 ] as const;
 
-export const copyright = "© 2026 The Home Bar";
+export const copyright = "© 2027 The Home Bar";

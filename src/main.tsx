@@ -138,7 +138,7 @@ function BarIntro() {
 }
 function ThanksgivingToast() {
   return <span className="people-sprite thanksgiving-toast" role="img"
-    aria-label="A host and a turkey clink glasses. Gobble, gobble. Cheers!" />;
+    aria-label="A host and a turkey clink glasses." />;
 }
 
 function Footer({ message = defaultFooter, page, guest = false }: { message?: string; page?: string; guest?: boolean }) {
@@ -165,7 +165,7 @@ function Footer({ message = defaultFooter, page, guest = false }: { message?: st
     {message.trim() && message !== defaultFooter && <p className="footer-message">{message}</p>}
     <div className="site-foot-inner">
       <small>{copyright}</small>
-      {!guest && <nav aria-label="Site information">
+      {guest ? <nav aria-label="Site information"><a href="./privacy.html">Privacy</a></nav> : <nav aria-label="Site information">
         {footerLinks.map(([label, path, id]) => (
           <a key={id} href={"./" + path} aria-current={page === id ? "page" : undefined}>{label}</a>
         ))}
@@ -386,7 +386,7 @@ function Bar({
       <div className="pagehead">
         <h1>Bar</h1>
       </div>
-      {showExample && <p className="storage-note">You’re starting with a sample bar. Select a bottle to edit it or its status to remove it.</p>}
+      {showExample && <p className="storage-note">These are sample bottles. Tap a name to edit it, or tap its status to remove it.</p>}
       <section className="inventory">
         <div className="filter-bar stock-filter-bar">
         <div className="filters">
@@ -464,7 +464,7 @@ function Bar({
                 </button> : label}</h2>
                 {open && <div>
                   {!rows.length && <EmptySuggestions
-                    prompt={query.trim() ? "No shopping list matches. Try adding" : "Add to your shopping list"}
+                    prompt={query.trim() ? "No matching items. You might need" : "Add to your shopping list"}
                     names={shoppingSuggestions.length ? shoppingSuggestions : ["Lime", "Soda water", "Simple syrup"]} />}
                   {rows.map(i => <div className="stockrow" key={i.id}>
                     <button className="stock-name" onClick={() => setEdit(i)}>
@@ -484,7 +484,7 @@ function Bar({
           })}
         </div>
         {filter === "All" && !state.items.some(matches) && <EmptySuggestions
-          prompt={query.trim() ? "No matches. Try adding" : "Start your bar with"}
+          prompt={query.trim() ? "No matches. Try" : "Start your bar with"}
           names={["Gin", "Bourbon", "Soda water", "Lime"]} />}
         <p className="stock-notice" data-undo={!!previous} role="status">{notice}{previous && <button className="undo-stock" onClick={() => {
           update(previous.restore(state));
@@ -798,9 +798,9 @@ function Recipes({
       </div>
       {!list.length && <EmptySuggestions
         prompt={filter === "Saved"
-          ? recipeSuggestions.length ? "Tap a heart to save a cocktail" : "Add a cocktail, then tap its heart to save it."
-          : recipeSuggestions.length ? "Try adding" : filter === "Ready now" ? "Stock your bar to unlock more recipes."
-          : filter === "Missing 1" ? "No cocktails are one ingredient away. Browse All to see what’s missing."
+          ? recipeSuggestions.length ? "Tap the heart on a recipe to save it. Try" : "Add a cocktail, then tap its heart to save it."
+          : recipeSuggestions.length ? "Use + Cocktail to add" : filter === "Ready now" ? "Add your ingredients in Bar to see what you can make."
+          : filter === "Missing 1" ? "No recipes are missing just one ingredient. Check All to see what you need."
           : "Use + Cocktail to browse recipes or create your own."}
         names={recipeSuggestions.map(recipe => recipe.name)} />}
       {editing && <CocktailEditor recipe={editing === "new" ? undefined : editing} items={state.items} close={() => setEditing(null)}
@@ -1041,7 +1041,7 @@ function Menu({
       </CardList></div></section>)}
       {!visible.length && <EmptySuggestions
         prompt={menuSuggestions.length
-          ? "Try adding" : "Stock your bar to add cocktails, whisky, or wine to your menu."}
+          ? "Use + Drink to add" : "Add bottles and ingredients in Bar to start your menu."}
         names={menuSuggestions} />}
 
       <details className="menu-settings"><summary>Saved menus</summary>
@@ -1054,9 +1054,9 @@ function Menu({
             update({ ...state, savedMenus: [...state.savedMenus, { id: crypto.randomUUID(), name, draft, title, footer, scene, savedByUser: true }] }, "menu_saved");
             setSavedName("");
           }}>
-            <label className="visually-hidden" htmlFor="saved-menu-name">Menu collection name</label>
+            <label className="visually-hidden" htmlFor="saved-menu-name">Saved menu name</label>
             <input id="saved-menu-name" value={savedName} onChange={event => setSavedName(event.target.value)}
-              required maxLength={80} placeholder="Name this draft" />
+              required maxLength={80} placeholder="Name this menu" />
             <button className="collection-action">Save a copy</button>
           </form>
           {savedMenus.map(savedMenuRow)}
@@ -1094,7 +1094,7 @@ function Menu({
                 ...state,
                 published: snapshot,
               }, "menu_published");
-              setNotice("Guest menu published.");
+              setNotice("Your guest link is ready.");
             }}
           >
             <span aria-hidden="true" />
@@ -1105,12 +1105,11 @@ function Menu({
                 href={label === "Open" ? draftUrl : draftUrl.replace("#guest/", "#qr/")}>{label}</a>
             : <button key={label} className="share-link" disabled>{label}</button>)}
         </div>
-        <p className="storage-note">{tooLarge ? "Shorten this menu to share it." :
-          "Anyone with the link can view and forward this menu. Earlier links stay active."}</p>
+        <p className="storage-note">{tooLarge ? "Remove a drink or shorten the menu text to create a link." :
+          "Anyone with the link can pass it on. After edits, publish and share a new link. Earlier links stay active."}</p>
         {unavailable && (
           <p className="feedback">
-            Confirm missing ingredients in Bar or remove unavailable drinks to
-            publish.
+            Check stock in Bar or remove unavailable drinks before publishing.
           </p>
         )}
         <p role="status" className="visually-hidden">{notice}</p>
@@ -1431,7 +1430,7 @@ class Recovery extends Component<{ children: React.ReactNode }> {
 function AnalyticsPreference() {
   const [disabled, setDisabled] = useState(analyticsDisabled);
   const [failed, setFailed] = useState(false);
-  if (privacySignal()) return <p>Your browser’s privacy signal has turned off usage counts.</p>;
+  if (privacySignal()) return <p>Analytics are off because of your browser’s privacy settings.</p>;
   return <>
     <label><input type="checkbox" checked={!disabled} onChange={event => {
       try {
@@ -1441,8 +1440,8 @@ function AnalyticsPreference() {
       } catch {
         setFailed(true);
       }
-    }} /> Allow basic analytics in this browser</label>
-    {failed && <p role="status">Your browser could not save the preference.</p>}
+    }} /> Allow analytics in this browser</label>
+    {failed && <p role="status">This browser couldn’t save your choice.</p>}
   </>;
 }
 track("visit");

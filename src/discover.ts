@@ -100,6 +100,30 @@ if (toolbar && search && searchForm && searchButton && searchIcon) {
   render();
 }
 
+const feature = document.querySelector<HTMLElement>(".featured-drink");
+const caption = feature?.querySelector<HTMLAnchorElement>(".featured-link");
+const hero = feature?.querySelector<HTMLImageElement>(".featured-art");
+if (feature?.dataset.drinks && hero && caption) {
+  const drinks: {name: string; src: string; href: string}[] = JSON.parse(feature.dataset.drinks);
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const reload = navigation?.type === "reload";
+  let index = 0;
+  try {
+    const previous = Number(sessionStorage.getItem("home-bar-feature")) || 0;
+    index = (previous + Number(reload)) % drinks.length;
+    sessionStorage.setItem("home-bar-feature", String(index));
+  } catch {
+    if (reload) index = 1 + Math.floor(Math.random() * (drinks.length - 1));
+  }
+  const drink = drinks[index];
+  if (index && drink) {
+    hero.src = drink.src;
+    hero.alt = "Watercolor of " + drink.name;
+    caption.textContent = drink.name;
+    caption.href = drink.href;
+  }
+}
+
 const shortcuts = document.querySelector(".entry-pills");
 const bottleLinks = shortcuts?.querySelector(".entry-bottle-links");
 const cocktailLinks = shortcuts?.querySelector(".entry-cocktail-links:not([data-compact])");
@@ -111,7 +135,7 @@ if (shortcuts && bottleLinks && cocktailLinks) {
       const choice = Math.floor(Math.random() * (end + 1));
       [links[end], links[choice]] = [links[choice], links[end]];
     }
-    return links;
+    return links.filter(link => link.href !== caption?.href);
   };
   const bottles = featuredLinks("#bottle-shortcuts");
   const cocktails = featuredLinks("#cocktail-shortcuts");
@@ -188,30 +212,6 @@ document.querySelectorAll<HTMLImageElement>(".catalog-card .drink-art > img").fo
   if (image.complete && image.naturalWidth) paint();
   else image.addEventListener("load", paint, {once: true});
 });
-
-const feature = document.querySelector<HTMLElement>(".featured-drink");
-const caption = feature?.querySelector<HTMLAnchorElement>(".featured-link");
-const hero = feature?.querySelector<HTMLImageElement>(".featured-art");
-if (feature?.dataset.drinks && hero && caption) {
-  const drinks: {name: string; src: string; href: string}[] = JSON.parse(feature.dataset.drinks);
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const reload = navigation?.type === "reload";
-  let index = 0;
-  try {
-    const previous = Number(sessionStorage.getItem("home-bar-feature")) || 0;
-    index = (previous + Number(reload)) % drinks.length;
-    sessionStorage.setItem("home-bar-feature", String(index));
-  } catch {
-    if (reload) index = 1 + Math.floor(Math.random() * (drinks.length - 1));
-  }
-  const drink = drinks[index];
-  if (index && drink) {
-    hero.src = drink.src;
-    hero.alt = "Watercolor of " + drink.name;
-    caption.textContent = drink.name;
-    caption.href = drink.href;
-  }
-}
 
 const browse = document.querySelector<HTMLButtonElement>(".browse-button");
 const dialog = document.querySelector<HTMLDialogElement>("#browse-dialog");

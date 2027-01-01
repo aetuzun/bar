@@ -107,7 +107,7 @@ export const recipes: Recipe[] = [
   {
     id: "negroni",
     name: "Negroni",
-    style: "Balanced, bitter, herbal, and bright.",
+    style: "Bitter orange, juniper and sweet vermouth.",
     glass: "rocks",
     color: "#bc4b32",
     ingredients: [
@@ -122,7 +122,7 @@ export const recipes: Recipe[] = [
   {
     id: "hugo",
     name: "Hugo Spritz",
-    style: "Delicate, floral, and fresh.",
+    style: "Prosecco with elderflower and fresh mint.",
     glass: "spritz",
     color: "#c4dd52",
     ingredients: [
@@ -139,7 +139,7 @@ export const recipes: Recipe[] = [
   {
     id: "old-fashioned",
     name: "Old Fashioned",
-    style: "Rich, simple, and timeless.",
+    style: "Bourbon, orange oil and aromatic bitters.",
     glass: "rocks",
     color: "#e78c1e",
     ingredients: [
@@ -148,13 +148,13 @@ export const recipes: Recipe[] = [
       ["Angostura bitters", 2, "dashes"],
     ],
     steps:
-      "Stir the ingredients with ice. Strain over a large cube in a rocks glass. Express an orange peel over the drink.",
+      "Stir the ingredients with ice. Strain over a large cube in a rocks glass. Twist the orange peel over the glass to release its oils.",
     garnish: "Orange peel",
   },
   {
     id: "martini",
     name: "Dry Martini",
-    style: "Crisp, cold, and impeccably dry.",
+    style: "Juniper and dry vermouth, served ice cold.",
     glass: "martini",
     color: "#d9cf9d",
     ingredients: [
@@ -182,7 +182,7 @@ export const recipes: Recipe[] = [
   {
     id: "highball",
     name: "Scotch Highball",
-    style: "Long, cool, and lightly sparkling.",
+    style: "Scotch, soda and a twist of lemon.",
     glass: "tall",
     color: "#c59b59",
     ingredients: [
@@ -369,7 +369,7 @@ export const recipes: Recipe[] = [
   {
     id: "aperol-spritz",
     name: "Aperol Spritz",
-    style: "Orange bitters and prosecco, light and sparkling.",
+    style: "Bittersweet Aperol and sparkling prosecco.",
     glass: "spritz",
     color: "#ec862e",
     ingredients: [
@@ -383,7 +383,7 @@ export const recipes: Recipe[] = [
   {
     id: "moscow-mule",
     name: "Moscow Mule",
-    style: "Ginger heat, fresh lime, and a cold copper cup.",
+    style: "Ginger beer, lime and a clean vodka finish.",
     glass: "mug",
     color: "#c38358",
     ingredients: [
@@ -427,7 +427,7 @@ export const recipes: Recipe[] = [
   {
     id: "paloma",
     name: "Paloma",
-    style: "Pink grapefruit and sparkling soda lengthen a crisp tequila base.",
+    style: "Tequila, tart lime and grapefruit soda.",
     glass: "tall",
     color: "#e8b8a4",
     ingredients: [
@@ -450,13 +450,13 @@ export const recipes: Recipe[] = [
       ["Lime", 15, "ml"],
       ["Cranberry juice", 30, "ml"],
     ],
-    steps: "Shake the ingredients with ice, using fresh lime juice. Fine-strain into a chilled cocktail glass. Express the orange peel over the surface.",
+    steps: "Shake the ingredients with ice, using fresh lime juice. Fine-strain into a chilled cocktail glass. Twist the orange peel over the glass.",
     garnish: "Orange twist",
   },
   {
     id: "espresso-martini",
     name: "Espresso Martini",
-    style: "Fresh coffee and vodka beneath a fine layer of crema.",
+    style: "Espresso and vodka with a silky layer of foam.",
     glass: "coupe",
     color: "#755039",
     ingredients: [
@@ -542,7 +542,7 @@ export const recipes: Recipe[] = [
     glass: "tall",
     color: "#8d4c2f",
     ingredients: [["White rum",50,"ml"], ["Cola",120,"ml"], ["Lime",10,"ml"]],
-    steps: "Squeeze lime into a tall glass filled with ice. Add rum, top with cold cola, and lift once with a bar spoon.",
+    steps: "Squeeze lime into a tall glass filled with ice. Add rum, top with cold cola, and stir once from the bottom.",
     garnish: "Lime wedge",
   },
   {
@@ -568,11 +568,11 @@ export const recipes: Recipe[] = [
   {
     id: "screwdriver",
     name: "Screwdriver",
-    style: "Soft vodka with a round orange finish.",
+    style: "Orange juice and vodka over ice.",
     glass: "tall",
     color: "#f6a231",
     ingredients: [["Vodka",45,"ml"], ["Orange juice",100,"ml"]],
-    steps: "Build the vodka and orange juice over ice in a tall glass. Stir until cold.",
+    steps: "Pour the vodka and orange juice over ice in a tall glass. Stir until cold.",
     garnish: "Orange slice",
   },
   {
@@ -718,11 +718,11 @@ export const recipes: Recipe[] = [
   {
     id: "french-connection",
     name: "French Connection",
-    style: "Soft almond and aged cognac.",
+    style: "Cognac with a sweet almond finish.",
     glass: "rocks",
     color: "#bd7b3d",
     ingredients: [["Cognac",45,"ml"], ["Amaretto",25,"ml"]],
-    steps: "Build both ingredients over a large ice cube. Stir to bring them together.",
+    steps: "Pour the cognac and amaretto over a large ice cube. Stir until chilled.",
     garnish: "None",
   },
   {
@@ -822,7 +822,7 @@ export const recipes: Recipe[] = [
     glass: "flute",
     color: "#e2bf74",
     ingredients: [["Champagne",100,"ml"], ["Simple syrup",7.5,"ml"], ["Angostura bitters",2,"dashes"]],
-    steps: "Add syrup and bitters to a chilled flute. Pour in the Champagne slowly and lift once with a spoon.",
+    steps: "Add syrup and bitters to a chilled flute. Pour in the Champagne slowly and stir once from the bottom.",
     garnish: "Lemon twist",
   },
   {
@@ -832,14 +832,14 @@ export const recipes: Recipe[] = [
     glass: "tall",
     color: "#c0654d",
     ingredients: [["Vodka",45,"ml"], ["Tomato juice",100,"ml"], ["Lemon",15,"ml"], ["Worcestershire sauce",2,"dashes"], ["Hot sauce",2,"dashes"]],
-    steps: "Add the liquids to an iced mixing glass with a small pinch of salt and pepper. Roll gently between two glasses to mix and strain over fresh ice.",
+    steps: "Combine the liquids over ice. Season with salt and pepper if you like. Pour gently between two glasses to mix, then strain over fresh ice.",
     garnish: "Celery and lemon",
   },
   {
     id: "gin-rickey", name: "Gin Rickey", glass: "tall", illustration: "highball", color: "#dcc188",
     style: "Dry, brisk and unsweetened.",
     ingredients: [["Gin", 60, "ml"], ["Lime", 15, "ml"], ["Soda water", 120, "ml"]],
-    steps: "Squeeze the lime into an ice-filled glass. Add gin and cold soda and lift once with a spoon.", garnish: "Lime wheel",
+    steps: "Squeeze the lime into an ice-filled glass. Add gin and cold soda and stir once from the bottom.", garnish: "Lime wheel",
   },
   {
     id: "gin-buck", name: "Gin Buck", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -855,7 +855,7 @@ export const recipes: Recipe[] = [
   },
   {
     id: "white-lady", name: "White Lady", glass: "coupe", illustration: "sidecar", color: "#dcc188",
-    style: "Bright, dry and orange scented.",
+    style: "Dry gin, orange liqueur and tart lemon.",
     ingredients: [["Gin", 45, "ml"], ["Orange liqueur", 22.5, "ml"], ["Lemon", 22.5, "ml"]],
     steps: "Chill the coupe. Shake all three ingredients with ice and double-strain.", garnish: "Lemon twist",
   },
@@ -899,7 +899,7 @@ export const recipes: Recipe[] = [
     id: "kamikaze", name: "Kamikaze", glass: "coupe", illustration: "sidecar", color: "#dcc188",
     style: "Sharp lime and sweet orange.",
     ingredients: [["Vodka", 30, "ml"], ["Orange liqueur", 30, "ml"], ["Lime", 30, "ml"]],
-    steps: "Shake all three with ice. Double-strain into a chilled coupe.", garnish: "Lime wheel",
+    steps: "Shake all three ingredients with ice. Strain through a fine sieve into a chilled coupe.", garnish: "Lime wheel",
   },
   {
     id: "cape-codder", name: "Cape Codder", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -929,7 +929,7 @@ export const recipes: Recipe[] = [
     id: "mexican-mule", name: "Mexican Mule", glass: "tall", illustration: "highball", color: "#dcc188",
     style: "Agave, lime and ginger.",
     ingredients: [["Tequila", 45, "ml"], ["Lime", 15, "ml"], ["Ginger beer", 105, "ml"]],
-    steps: "Add tequila and fresh lime to an ice-filled glass. Top with ginger beer and lift gently with a spoon.", garnish: "Lime wedge",
+    steps: "Add tequila and fresh lime to an ice-filled glass. Top with ginger beer and stir gently from the bottom.", garnish: "Lime wedge",
   },
   {
     id: "ranch-water", name: "Ranch Water", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -947,7 +947,7 @@ export const recipes: Recipe[] = [
     id: "mezcal-margarita", name: "Mezcal Margarita", glass: "rocks", illustration: "old-fashioned", color: "#dcc188",
     style: "Smoky with bright lime.",
     ingredients: [["Mezcal", 45, "ml"], ["Orange liqueur", 22.5, "ml"], ["Lime", 22.5, "ml"]],
-    steps: "Shake with ice until the tin frosts. Strain over fresh ice in a rocks glass.", garnish: "Lime wheel",
+    steps: "Shake with ice until the shaker feels frosty. Strain over fresh ice in a rocks glass.", garnish: "Lime wheel",
   },
   {
     id: "oaxaca-old-fashioned", name: "Oaxaca Old Fashioned", glass: "rocks", illustration: "old-fashioned", color: "#dcc188",
@@ -959,7 +959,7 @@ export const recipes: Recipe[] = [
     id: "naked-and-famous", name: "Naked and Famous", glass: "coupe", illustration: "sidecar", color: "#dcc188",
     style: "Smoky, herbal and tart.",
     ingredients: [["Mezcal", 22.5, "ml"], ["Aperol", 22.5, "ml"], ["Yellow Chartreuse", 22.5, "ml"], ["Lime", 22.5, "ml"]],
-    steps: "Shake equal parts with ice. Fine-strain into a chilled coupe and serve straight away.", garnish: "None",
+    steps: "Shake all four ingredients with ice. Fine-strain into a chilled coupe.", garnish: "None",
   },
   {
     id: "el-diablo", name: "El Diablo", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -977,7 +977,7 @@ export const recipes: Recipe[] = [
     id: "hotel-nacional", name: "Hotel Nacional", glass: "coupe", illustration: "sidecar", color: "#dcc188",
     style: "Apricot and pineapple over aged rum.",
     ingredients: [["Aged rum", 45, "ml"], ["Pineapple juice", 30, "ml"], ["Lime", 15, "ml"], ["Apricot liqueur", 15, "ml"]],
-    steps: "Shake hard with ice to foam the pineapple. Fine-strain into a chilled coupe.", garnish: "Lime peel",
+    steps: "Shake vigorously with ice until the pineapple juice foams. Fine-strain into a chilled coupe.", garnish: "Lime peel",
   },
   {
     id: "planters-punch", name: "Planter’s Punch", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -989,13 +989,13 @@ export const recipes: Recipe[] = [
     id: "queens-park-swizzle", name: "Queen’s Park Swizzle", glass: "tall", illustration: "highball", color: "#dcc188",
     style: "Cool mint under a cap of spice.",
     ingredients: [["Aged rum", 60, "ml"], ["Lime", 22.5, "ml"], ["Simple syrup", 15, "ml"], ["Mint", 8, "leaves"], ["Angostura bitters", 3, "dashes"]],
-    steps: "Press mint gently with syrup and lime. Add rum and crushed ice. Swizzle until the glass frosts, then dash bitters over the top.", garnish: "Mint sprig",
+    steps: "Press mint gently with syrup and lime. Add rum and crushed ice. Spin a bar spoon between your palms until the glass frosts. Add the bitters on top.", garnish: "Mint sprig",
   },
   {
     id: "rum-old-fashioned", name: "Rum Old Fashioned", glass: "rocks", illustration: "old-fashioned", color: "#dcc188",
     style: "Toffee, oak and orange oil.",
     ingredients: [["Aged rum", 60, "ml"], ["Brown sugar syrup", 5, "ml"], ["Angostura bitters", 2, "dashes"]],
-    steps: "Stir the rum with syrup and bitters over ice. Strain over a large cube and express the peel.", garnish: "Orange peel",
+    steps: "Stir the rum, syrup and bitters with ice. Strain over a large cube and twist the orange peel over the glass.", garnish: "Orange peel",
   },
   {
     id: "daiquiri-no-2", name: "Daiquiri No. 2", glass: "coupe", illustration: "sidecar", color: "#dcc188",
@@ -1011,7 +1011,7 @@ export const recipes: Recipe[] = [
   },
   {
     id: "new-york-sour", name: "New York Sour", glass: "rocks", illustration: "old-fashioned", color: "#dcc188",
-    style: "Bright lemon under a dry red float.",
+    style: "Bourbon and lemon beneath a layer of red wine.",
     ingredients: [["Bourbon", 60, "ml"], ["Lemon", 30, "ml"], ["Simple syrup", 22.5, "ml"], ["Red wine", 15, "ml"]],
     steps: "Shake everything except the wine with ice. Strain over fresh ice. Float the wine slowly over the back of a spoon.", garnish: "None",
   },
@@ -1055,7 +1055,7 @@ export const recipes: Recipe[] = [
     id: "negroni-sbagliato", name: "Negroni Sbagliato", glass: "spritz", illustration: "hugo", color: "#dcc188",
     style: "Bittersweet and sparkling.",
     ingredients: [["Campari", 30, "ml"], ["Sweet vermouth", 30, "ml"], ["Prosecco", 60, "ml"]],
-    steps: "Stir Campari and vermouth over ice. Add chilled prosecco and lift once with a spoon.", garnish: "Orange slice",
+    steps: "Stir Campari and vermouth over ice. Add chilled prosecco and stir once from the bottom.", garnish: "Orange slice",
   },
   {
     id: "campari-soda", name: "Campari Soda", glass: "tall", illustration: "highball", color: "#dcc188",
@@ -1230,10 +1230,10 @@ export function recipeArtId(recipe: Recipe) {
   return recipe.illustration ?? (sharedRecipeArt.has(recipe.id) ? recipeGlassArt[recipe.glass] : recipe.id) ?? "martini";
 }
 export const recipeNotes: Record<string, string> = {
-  negroni: "A large cube melts more slowly once the drink is in the glass. Stir a little longer in the mixing glass if you want a softer first sip.",
+  negroni: "For a softer first sip, stir a few seconds longer before straining over one large cube.",
   martini: "Chill the glass first. A lemon twist adds brightness, while an olive gives the drink a savory finish. Keep opened dry vermouth refrigerated.",
   "old-fashioned": "Rye gives a drier, spicier drink. If your syrup is made with two parts sugar to one part water, start with a smaller pour.",
-  margarita: "Salt half the rim so each sip can be with or without it. Blanco tequila tastes brighter, while reposado adds a rounder note.",
+  margarita: "Blanco tequila keeps the lime prominent. Try reposado for a softer, oakier finish.",
   daiquiri: "Limes vary in acidity. If the drink tastes too sharp, add a small splash of syrup and shake briefly again.",
   hugo: "Chill the prosecco and soda. Press the mint gently to release its aroma, then stir just once or twice to keep the bubbles.",
   bramble: "Pouring the blackberry liqueur last gives a ribbon of fruit through the crushed ice.",
