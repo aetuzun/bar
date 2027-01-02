@@ -53,12 +53,12 @@
   display: grid;
   min-width: 0;
   margin: 0;
-  padding: 8px 12px;
-  column-gap: 10px;
-  grid-template-columns: 34% minmax(0, 1fr);
+  padding: 18px 14px;
+  gap: 12px;
+  grid-template-columns: 32% minmax(0, 1fr);
   grid-template-areas: "art head" "tools tools";
   grid-template-rows: 1fr auto;
-  align-items: start;
+  align-items: center;
   border: 0;
   border-radius: 12px;
   background: var(--card);
@@ -73,10 +73,11 @@
   overflow: hidden;
   border-radius: 5px;
   background: transparent;
-  height: clamp(110px, 11vw, 144px);
+  height: 116px;
   min-height: 0;
   width: 100%;
-  margin-top: 4px;
+  margin: 0;
+  align-self: center;
 }
 .app-recipe-grid .drink-art > .glass {
   width: 100%;
@@ -89,13 +90,13 @@
 }
 .app-recipe-grid .recipe-preview .recipe-heading {
   grid-area: head;
-  padding: 60px 0 14px;
-  align-self: start;
+  padding: 0;
+  align-self: center;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .app-recipe-grid .recipe-preview .recipe-heading h2 {
-  font-size: clamp(1.16rem, 2.3vw, 1.55rem);
+  font-size: clamp(1.2rem, 2vw, 1.36rem);
   line-height: 1.04;
   font-weight: 700;
   letter-spacing: -.055em;
@@ -103,14 +104,14 @@
 }
 .app-recipe-grid .recipe-heading .flavor {
   margin-top: 5px;
-  font-size: 1.06rem;
+  font-size: .96rem;
   line-height: 1.35;
   letter-spacing: -.024em;
   color: #45433e;
 }
 .app-recipe-grid .recipe-preview .composition {
   margin-top: 6px;
-  font-size: .875rem;
+  font-size: .81rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -126,10 +127,10 @@
 @media (max-width: 740px) {
   .app-recipe-grid { grid-template-columns: minmax(0, 1fr); }
   .app-recipe-grid { gap: 8px; }
-  .app-recipe-grid .recipe-preview { padding: 14px 10px; align-items: center; }
-  .app-recipe-grid .recipe-preview:has(> .recipe-heart) { padding-block: 44px 8px; }
+  .app-recipe-grid .recipe-preview { padding: 14px 10px; grid-template-columns: 34% minmax(0, 1fr); column-gap: 10px; }
+
   .app-recipe-grid .recipe-preview > .drink-art { align-self: center; margin: 0; height: clamp(98px, 30vw, 152px); }
-  .app-recipe-grid .recipe-preview .recipe-heading { align-self: center; padding: 0; }
+
   .app-recipe-grid .recipe-preview .drink-art > .glass { transform: none; }
   .app-recipe-grid .recipe-preview .recipe-heading h2 { font-size: clamp(1.22rem, 5.3vw, 1.5rem); }
   .app-recipe-grid .recipe-heading .flavor { font-size: 1rem; }

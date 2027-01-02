@@ -1320,18 +1320,34 @@ main:focus, main h1:focus { outline: none; }
 
 .info-copy h1 { overflow-wrap: anywhere; }
 
-.app-recipe-grid .recipe-preview .recipe-tools { flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
-.app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: auto; }
+/* Reserve the corner controls, then align each row's stock and menu actions. */
+.app-recipe-grid .recipe-preview.recipe { padding-block: 46px 6px; }
+@supports (grid-template-rows: subgrid) {
+  .app-recipe-grid .recipe-preview.recipe {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 14px;
+  }
+}
+.app-recipe-grid .recipe-preview .recipe-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-self: stretch;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-block: 4px 0;
+  --indicator: 11px;
+}
+.app-recipe-grid .recipe-tools :is(.availability, .menu-toggle) {
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+  gap: 6px;
+}
 .app-recipe-grid .recipe-preview > .card-remove > span { transform: rotate(45deg); }
 .recipe-note { margin-block: 16px 4px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); line-height: 1.45; }
 .recipe-note h3 { color: var(--ink); margin-bottom: 4px; }
 .recipe-note a { display: inline-block; margin-top: 7px; font-size: .82rem; }
-@media (max-width: 800px) {
-  .app-recipe-grid .recipe-preview .recipe-tools { display: flex; }
-}
-@media (max-width: 500px) {
-  .app-recipe-grid .recipe-tools .menu-toggle { margin-inline-start: 0; }
-}
 .glass.painted, .app-recipe-grid .drink-art > .glass.painted { object-fit: contain; mix-blend-mode: multiply; filter: none; }
 
 .bar-intro {
