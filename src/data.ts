@@ -1077,7 +1077,7 @@ export const recipes: Recipe[] = [
   },
 ];
 const paintedIds = new Set(recipes.map(r => r.id));
-export const painting = (id: string) => id === "negroni" ? "images/negroni-gouache.webp" : paintedIds.has(id) ? "images/series-01/" + id + ".webp" : null;
+export const painting = (id: string) => id === "negroni" ? "images/negroni-gouache.webp" : paintedIds.has(id) ? "images/series-01/" + id + ".webp?v=3" : null;
 export const demoMenu = ["negroni", "hugo", "old-fashioned", "martini"];
 export function availability(recipe: Recipe, items: Item[]) {
   const needed = recipe.ingredients.map(([kind]) => kind);
