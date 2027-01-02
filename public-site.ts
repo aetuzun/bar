@@ -97,7 +97,7 @@ function meta(page: Page, root: string) {
   <meta name="apple-mobile-web-app-title" content="Home Bar">
   <meta name="application-name" content="Home Bar">
   <link rel="manifest" href="${root}home-bar.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=4">
+  <link rel="icon" type="image/svg+xml" href="${root}favicon.svg?v=5">
   <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=4">
   ${schema}`;
 }
